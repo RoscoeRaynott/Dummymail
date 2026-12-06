@@ -18,30 +18,30 @@
   ];
 
   const topics = [
-    ["Weekly sync agenda", "I added two items to the agenda for Thursday morning."],
-    ["Updated project schedule", "Sharing the latest milestone dates for next week."],
-    ["Q4 planning notes", "Please review the attached summary before Friday."],
-    ["Quarterly budget check-in", "Can you confirm the updated forecast numbers?"],
-    ["Team lunch poll", "Vote on the spot for next Wednesday's team lunch."],
-    ["Document review request", "Could you take a quick look at section 3 today?"],
-    ["New onboarding checklist", "We updated the onboarding steps for new hires."],
-    ["Conference room change", "Tomorrow's 2 PM review moved to Room 4B."],
-    ["Sprint retrospective notes", "Here are the action items we agreed on yesterday."],
-    ["Reminder: timesheets due", "Please submit your hours before 5:00 PM Friday."],
-    ["Design feedback", "Left a few comments on the latest layout draft."],
-    ["Travel policy update", "Minor updates to meal and lodging guidelines."],
-    ["Equipment pickup notice", "Your replacement adapter is ready at the front desk."],
-    ["Monthly metrics snapshot", "Traffic and completion rates are both up this month."],
-    ["Workshop registration open", "Seats are open for next Tuesday's data workshop."],
-    ["Follow-up from standup", "Sharing the link to the shared tracking sheet."],
-    ["Badge access renewal", "Annual badge verification starts next Monday."],
-    ["Vendor contract renewal", "Legal sent over the redlined copy for review."],
-    ["Holiday coverage plan", "Let's finalize who is on rotation next week."],
-    ["Feedback survey", "Takes two minutes—share your thoughts by Thursday."],
-    ["Release readiness check", "All sign-offs are complete except final QA notes."],
-    ["Office supply order", "Let me know if your team needs anything added."],
-    ["Parking permit reminder", "Renewal window closes at the end of the month."],
-    ["Security training reminder", "Annual refresher module is open in the portal."]
+    ["Invitation: Weekly sync & roadmap", "You are invited to our weekly team sync on Thursday morning.", "meeting"],
+    ["Updated project schedule", "Sharing the latest milestone dates and shared tracker link.", "link"],
+    ["Calendar: Q4 planning session", "Calendar invite for our Q4 planning and budget review.", "calendar"],
+    ["Quarterly budget check-in", "Please review the updated forecast numbers in the shared sheet.", "link"],
+    ["Team lunch poll", "Vote on the restaurant link for next Wednesday's team lunch.", "link"],
+    ["Invitation: Design review meeting", "Join the design walkthrough call to review feedback.", "meeting"],
+    ["New onboarding checklist", "We updated the onboarding guide in the internal handbook.", "link"],
+    ["Calendar: Room 4B strategy sync", "Moved tomorrow's 2:00 PM session to Conference Room 4B.", "calendar"],
+    ["Sprint retrospective notes", "Action items and recording link from yesterday's retrospective.", "link"],
+    ["Reminder: timesheets due", "Submit your hours in the time portal before 5:00 PM Friday.", "link"],
+    ["Invitation: Cross-team standup", "Recurring team meeting invite for Tuesday and Thursday.", "meeting"],
+    ["Travel policy update", "Review the updated meal and lodging guidelines on the portal.", "link"],
+    ["Equipment pickup notice", "Your replacement adapter is ready at the front desk.", "none"],
+    ["Monthly metrics snapshot", "Traffic and completion rates are both up—see dashboard link.", "link"],
+    ["Calendar: Data workshop session", "Reserved your seat for next Tuesday's afternoon workshop.", "calendar"],
+    ["Follow-up from standup", "Sharing the link to the shared milestone tracking sheet.", "link"],
+    ["Badge access renewal", "Complete annual badge verification via the facilities link.", "link"],
+    ["Invitation: Vendor contract sync", "Quick 30-minute team meeting to review final redlines.", "meeting"],
+    ["Holiday coverage plan", "Sign up for your preferred rotation slot in the schedule doc.", "link"],
+    ["Feedback survey", "Share your thoughts using the 2-minute survey link below.", "link"],
+    ["Calendar: Release readiness check", "Final pre-release sign-off meeting with engineering and QA.", "calendar"],
+    ["Office supply order", "Add any team supply requests to the shared order form.", "link"],
+    ["Parking permit reminder", "Renewal window closes at the end of the month—renew online.", "link"],
+    ["Security training reminder", "Annual refresher module is open in the learning portal.", "link"]
   ];
 
   const timeGroups = [
@@ -52,13 +52,20 @@
     { group: "Last month", times: ["Nov 20", "Nov 18", "Nov 15", "Nov 12", "Nov 10", "Nov 8", "Nov 5"] }
   ];
 
+  const meetingSlots = [
+    "Thu, Dec 10 • 10:00 AM - 10:45 AM",
+    "Fri, Dec 11 • 2:00 PM - 2:30 PM",
+    "Mon, Dec 14 • 11:00 AM - 12:00 PM",
+    "Tue, Dec 15 • 3:30 PM - 4:15 PM",
+    "Wed, Dec 16 • 9:30 AM - 10:00 AM"
+  ];
+
   const emails = [];
   let msgCounter = 1;
 
-  // 55 Inbox messages (38 Focused, 17 Other) for realistic scrolling
   for (let i = 0; i < 55; i++) {
     const sender = senders[i % senders.length];
-    const [subject, preview] = topics[i % topics.length];
+    const [subject, preview, kind] = topics[i % topics.length];
     const isFocused = i < 38;
     let groupObj = timeGroups[4];
     if (i < 6) groupObj = timeGroups[0];
@@ -68,6 +75,29 @@
 
     const time = groupObj.times[i % groupObj.times.length];
     const suffix = i >= topics.length ? " (#" + (Math.floor(i / topics.length) + 1) + ")" : "";
+    const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    const invite =
+      kind === "meeting" || kind === "calendar"
+        ? {
+            type: kind,
+            title: subject.replace(/^(Invitation|Calendar):\s*/i, "") + suffix,
+            when: meetingSlots[i % meetingSlots.length],
+            location: kind === "meeting" ? "Virtual Team Meeting" : "Conference Room 4B",
+            organizer: sender.handle + "@{domain}",
+            meetingUrl: kind === "meeting" ? "https://meet.{domain}/" + slug : ""
+          }
+        : null;
+
+    const links =
+      kind === "link" || kind === "meeting"
+        ? [
+            {
+              label: kind === "meeting" ? "View meeting agenda" : "Open shared document",
+              url: "https://portal.{domain}/docs/" + slug
+            }
+          ]
+        : [];
 
     emails.push({
       id: "msg-" + msgCounter++,
@@ -87,8 +117,10 @@
       body:
         "Hi {userName},\n\n" +
         preview +
-        "\n\nPlease reply if you have any questions or need any updates from my side.\n\nBest,\n" +
-        sender.name
+        "\n\nPlease reply or respond to the invite if you need any updates from my side.\n\nBest,\n" +
+        sender.name,
+      invite,
+      links
     });
   }
 
@@ -96,6 +128,7 @@
   for (let i = 0; i < 6; i++) {
     const peer = senders[(i + 2) % senders.length];
     const [subject, preview] = topics[(i + 3) % topics.length];
+    const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     emails.push({
       id: "msg-" + msgCounter++,
       folder: "sent",
@@ -116,7 +149,9 @@
         peer.name.split(" ")[0] +
         ",\n\nThanks for the note. " +
         preview +
-        "\n\nBest,\n{userName}"
+        "\n\nBest,\n{userName}",
+      invite: null,
+      links: [{ label: "Open reference link", url: "https://portal.{domain}/docs/" + slug }]
     });
   }
 
@@ -137,7 +172,9 @@
       time: "9:40 AM",
       subject: "Draft: Weekly team summary",
       preview: "Quick recap of this week's milestones and upcoming items...",
-      body: "Hi team,\n\nQuick recap of this week's milestones and upcoming items...\n\n[Draft]"
+      body: "Hi team,\n\nQuick recap of this week's milestones and upcoming items...\n\n[Draft]",
+      invite: null,
+      links: []
     },
     {
       id: "msg-" + msgCounter++,
@@ -154,7 +191,9 @@
       time: "Wed",
       subject: "Draft: Follow-up questions",
       preview: "A couple quick questions before tomorrow's session...",
-      body: "Hi Alex,\n\nA couple quick questions before tomorrow's session...\n\n[Draft]"
+      body: "Hi Alex,\n\nA couple quick questions before tomorrow's session...\n\n[Draft]",
+      invite: null,
+      links: []
     }
   );
 
@@ -185,7 +224,9 @@
       time: "Nov " + (25 - idx * 2),
       subject: item.subject,
       preview: item.body,
-      body: item.body
+      body: item.body,
+      invite: null,
+      links: idx === 0 ? [{ label: "View holiday calendar", url: "https://portal.{domain}/calendar" }] : []
     });
   });
 
@@ -194,9 +235,7 @@
     institutionName: "Demo Organization",
     accountName: "Demo User",
     accountEmail: "user@example.com",
-    // Main app / personal logo (e.g. "./logo.png") or leave empty for default icon.
     logoUrl: "",
-    // Institution logo shown next to Inbox and on the drawer rail (e.g. "./institution.png").
     institutionLogoUrl: "",
     accentColor: "#3b8ef3",
     folders: [

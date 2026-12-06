@@ -20,6 +20,7 @@
   const baseConfig = window.APP_CONFIG || {};
   let customOverrides = loadOverrides();
   const readStateOverrides = {};
+  const rsvpOverrides = {};
   let state = {
     activeFolder: "inbox",
     activeTab: "focused",
@@ -60,6 +61,8 @@
     detailTime: document.getElementById("detail-time"),
     detailRecipient: document.getElementById("detail-recipient"),
     detailContent: document.getElementById("detail-content"),
+    detailInvite: document.getElementById("detail-invite"),
+    detailLinks: document.getElementById("detail-links"),
     drawer: document.getElementById("drawer"),
     drawerBackdrop: document.getElementById("drawer-backdrop"),
     railAvatarText: document.getElementById("rail-avatar-text"),
@@ -147,6 +150,22 @@
       const unread = Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
         ? readStateOverrides[email.id]
         : Boolean(email.unread);
+      const invite = email.invite
+        ? {
+            ...email.invite,
+            title: applyPlaceholders(email.invite.title, tokens),
+            when: applyPlaceholders(email.invite.when, tokens),
+            location: applyPlaceholders(email.invite.location, tokens),
+            organizer: applyPlaceholders(email.invite.organizer, tokens),
+            meetingUrl: applyPlaceholders(email.invite.meetingUrl || "", tokens)
+          }
+        : null;
+      const links = Array.isArray(email.links)
+        ? email.links.map((lnk) => ({
+            label: applyPlaceholders(lnk.label, tokens),
+            url: applyPlaceholders(lnk.url, tokens)
+          }))
+        : [];
       return {
         ...email,
         unread,
@@ -155,7 +174,9 @@
         to: applyPlaceholders(email.to || accountEmail, tokens),
         subject: applyPlaceholders(email.subject, tokens),
         preview: applyPlaceholders(email.preview, tokens),
-        body: applyPlaceholders(email.body, tokens)
+        body: applyPlaceholders(email.body, tokens),
+        invite,
+        links
       };
     });
 
@@ -443,6 +464,95 @@
       "To: " +
       (email.to || cfg.accountEmail);
     els.detailContent.textContent = email.body || "";
+
+    renderDetailInvite(email);
+    renderDetailLinks(email);
+  }
+
+  function renderDetailInvite(email) {
+    els.detailInvite.innerHTML = "";
+    if (!email.invite) {
+      els.detailInvite.classList.add("hidden");
+      return;
+    }
+
+    els.detailInvite.classList.remove("hidden");
+    const inv = email.invite;
+
+    const badge = document.createElement("span");
+    badge.className = "invite-badge";
+    badge.textContent = inv.type === "meeting" ? "Team Meeting Invite" : "Calendar Invite";
+
+    const title = document.createElement("div");
+    title.className = "invite-title";
+    title.textContent = inv.title;
+
+    const when = document.createElement("div");
+    when.className = "invite-meta";
+    when.textContent = inv.when;
+
+    const where = document.createElement("div");
+    where.className = "invite-meta";
+    where.textContent = inv.location + " • Organizer: " + inv.organizer;
+
+    els.detailInvite.appendChild(badge);
+    els.detailInvite.appendChild(title);
+    els.detailInvite.appendChild(when);
+    els.detailInvite.appendChild(where);
+
+    if (inv.meetingUrl) {
+      const joinBtn = document.createElement("button");
+      joinBtn.type = "button";
+      joinBtn.className = "join-meeting-btn";
+      joinBtn.textContent = "Join Team Meeting";
+      joinBtn.addEventListener("click", () => {
+        showToast("Demo meeting link: " + inv.meetingUrl);
+      });
+      els.detailInvite.appendChild(joinBtn);
+    }
+
+    const rsvpRow = document.createElement("div");
+    rsvpRow.className = "invite-actions";
+    ["Accept", "Tentative", "Decline"].forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rsvp-btn" + (rsvpOverrides[email.id] === choice ? " active" : "");
+      btn.textContent = choice;
+      btn.addEventListener("click", () => {
+        rsvpOverrides[email.id] = choice;
+        renderDetailInvite(email);
+        showToast("RSVP: " + choice);
+      });
+      rsvpRow.appendChild(btn);
+    });
+    els.detailInvite.appendChild(rsvpRow);
+  }
+
+  function renderDetailLinks(email) {
+    els.detailLinks.innerHTML = "";
+    if (!email.links || email.links.length === 0) {
+      els.detailLinks.classList.add("hidden");
+      return;
+    }
+
+    els.detailLinks.classList.remove("hidden");
+    email.links.forEach((lnk) => {
+      const a = document.createElement("a");
+      a.className = "email-link-chip";
+      a.href = "#";
+      const label = document.createElement("span");
+      label.textContent = lnk.label;
+      const urlSpan = document.createElement("span");
+      urlSpan.className = "email-link-url";
+      urlSpan.textContent = lnk.url;
+      a.appendChild(label);
+      a.appendChild(urlSpan);
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        showToast("Demo link: " + lnk.url);
+      });
+      els.detailLinks.appendChild(a);
+    });
   }
 
   function render() {
