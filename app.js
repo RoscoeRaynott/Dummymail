@@ -97,7 +97,6 @@
     navMailBtn: document.getElementById("nav-mail-btn"),
     navCalendarBtn: document.getElementById("nav-calendar-btn"),
     navCustomizeBtn: document.getElementById("nav-customize-btn"),
-    drawerCustomizeBtn: document.getElementById("drawer-customize-btn"),
     customizeModal: document.getElementById("customize-modal"),
     customizeCloseBtn: document.getElementById("customize-close-btn"),
     customizeForm: document.getElementById("customize-form"),
@@ -916,10 +915,6 @@
     render();
   });
   els.drawerEditBtn.addEventListener("click", () => {
-    closeDrawer();
-    openCustomizeModal();
-  });
-  els.drawerCustomizeBtn.addEventListener("click", () => {
     closeDrawer();
     openCustomizeModal();
   });
