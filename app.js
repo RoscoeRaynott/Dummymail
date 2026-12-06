@@ -5,6 +5,7 @@
 
   const baseConfig = window.APP_CONFIG || {};
   let customOverrides = loadOverrides();
+  const readStateOverrides = {};
   let state = {
     activeFolder: "inbox",
     filter: "all",
@@ -90,18 +91,61 @@
     }
   }
 
+  function getEmailDomain(email) {
+    const raw = String(email || "").trim();
+    const atIndex = raw.lastIndexOf("@");
+    if (atIndex === -1) return "example.com";
+    const domain = raw.slice(atIndex + 1).trim();
+    return domain || "example.com";
+  }
+
+  function applyPlaceholders(value, tokens) {
+    return String(value || "")
+      .replace(/\{domain\}/g, tokens.domain)
+      .replace(/\{userEmail\}/g, tokens.userEmail)
+      .replace(/\{userName\}/g, tokens.userName);
+  }
+
   function getEffectiveConfig() {
+    const appName = customOverrides.appName || baseConfig.appName || "Dummymail";
+    const accountName = customOverrides.accountName || baseConfig.accountName || "Demo User";
+    const accountEmail = customOverrides.accountEmail || baseConfig.accountEmail || "user@example.com";
+    const domain = getEmailDomain(accountEmail);
+    const tokens = {
+      domain,
+      userEmail: accountEmail,
+      userName: accountName
+    };
+    const rawEmails = Array.isArray(baseConfig.emails) ? baseConfig.emails : [];
+    const emails = rawEmails.map((email) => {
+      const unread =
+        Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
+          ? readStateOverrides[email.id]
+          : Boolean(email.unread);
+      return {
+        ...email,
+        unread,
+        sender: applyPlaceholders(email.sender, tokens),
+        senderEmail: applyPlaceholders(email.senderEmail, tokens),
+        to: applyPlaceholders(email.to || accountEmail, tokens),
+        subject: applyPlaceholders(email.subject, tokens),
+        preview: applyPlaceholders(email.preview, tokens),
+        body: applyPlaceholders(email.body, tokens)
+      };
+    });
+
     return {
-      appName: customOverrides.appName || baseConfig.appName || "Dummymail",
-      accountName: customOverrides.accountName || baseConfig.accountName || "Demo User",
-      accountEmail: customOverrides.accountEmail || baseConfig.accountEmail || "user@example.com",
+      appName,
+      accountName,
+      accountEmail,
+      domain,
       logoUrl:
         customOverrides.logoUrl !== undefined
           ? customOverrides.logoUrl
           : baseConfig.logoUrl || "",
       accentColor: baseConfig.accentColor || "#0f6cbd",
       folders: Array.isArray(baseConfig.folders) ? baseConfig.folders : [],
-      emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : []
+      emails
     };
   }
 
@@ -210,9 +254,12 @@
       const li = document.createElement("li");
       li.className = "email-item" + (email.unread ? " unread" : "");
 
+      const isOutgoing = state.activeFolder === "sent" || state.activeFolder === "drafts";
+      const displayPeer = isOutgoing ? "To: " + (email.to || "Unknown") : email.sender || email.senderEmail || "Unknown";
+
       const avatar = document.createElement("div");
       avatar.className = "sender-avatar";
-      avatar.textContent = getInitials(email.sender || email.senderEmail);
+      avatar.textContent = getInitials(isOutgoing ? email.to : email.sender || email.senderEmail);
 
       const body = document.createElement("div");
       body.className = "email-item-body";
@@ -222,7 +269,7 @@
 
       const sender = document.createElement("span");
       sender.className = "email-sender";
-      sender.textContent = email.sender || email.senderEmail || "Unknown";
+      sender.textContent = displayPeer;
 
       const time = document.createElement("span");
       time.className = "email-time";
@@ -246,7 +293,7 @@
       li.appendChild(avatar);
       li.appendChild(body);
       li.addEventListener("click", () => {
-        email.unread = false;
+        readStateOverrides[email.id] = false;
         state.selectedEmailId = email.id;
         render();
       });
@@ -272,7 +319,10 @@
     els.detailAvatar.textContent = getInitials(email.sender || email.senderEmail);
     els.detailSender.textContent = email.sender || email.senderEmail || "Unknown";
     els.detailTime.textContent = email.time || "";
-    els.detailRecipient.textContent = "To: " + (email.to || cfg.accountEmail);
+    els.detailRecipient.textContent =
+      (email.senderEmail ? email.senderEmail + " -> " : "") +
+      "To: " +
+      (email.to || cfg.accountEmail);
     els.detailContent.textContent = email.body || "";
   }
 
@@ -327,7 +377,7 @@
       logoUrl: state.pendingLogoUrl !== null ? state.pendingLogoUrl : cfg.logoUrl,
       accentColor: cfg.accentColor,
       folders: cfg.folders,
-      emails: cfg.emails
+      emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : []
     };
     return "window.APP_CONFIG = " + JSON.stringify(exported, null, 2) + ";\n";
   }
@@ -391,7 +441,7 @@
     const cfg = getEffectiveConfig();
     const email = cfg.emails.find((m) => m.id === state.selectedEmailId);
     if (email) {
-      email.unread = true;
+      readStateOverrides[email.id] = true;
       state.selectedEmailId = null;
       render();
       showToast("Marked as unread");
