@@ -20,6 +20,7 @@
   const baseConfig = window.APP_CONFIG || {};
   let customOverrides = loadOverrides();
   const readStateOverrides = {};
+  const folderOverrides = {};
   const rsvpOverrides = {};
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0);
@@ -72,6 +73,7 @@
     detailView: document.getElementById("detail-view"),
     detailBackBtn: document.getElementById("detail-back-btn"),
     detailUnreadBtn: document.getElementById("detail-unread-btn"),
+    detailDeleteBtn: document.getElementById("detail-delete-btn"),
     detailSubject: document.getElementById("detail-subject"),
     detailAvatar: document.getElementById("detail-avatar"),
     detailSender: document.getElementById("detail-sender"),
@@ -167,6 +169,33 @@
     return copy;
   }
 
+  function addWorkdays(baseDate, workdayOffset) {
+    const cursor = new Date(baseDate.getTime());
+    const offset = Number(workdayOffset || 0);
+    if (offset >= 0) {
+      while (cursor.getDay() === 0 || cursor.getDay() === 6) {
+        cursor.setDate(cursor.getDate() + 1);
+      }
+      let remaining = offset;
+      while (remaining > 0) {
+        cursor.setDate(cursor.getDate() + 1);
+        if (cursor.getDay() !== 0 && cursor.getDay() !== 6) {
+          remaining -= 1;
+        }
+      }
+      return cursor;
+    }
+
+    let remaining = Math.abs(offset);
+    while (remaining > 0) {
+      cursor.setDate(cursor.getDate() - 1);
+      if (cursor.getDay() !== 0 && cursor.getDay() !== 6) {
+        remaining -= 1;
+      }
+    }
+    return cursor;
+  }
+
   function formatDayHeading(dateObj) {
     const key = toDateKey(dateObj);
     const todayKey = toDateKey(todayMidnight);
@@ -201,6 +230,9 @@
       const unread = Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
         ? readStateOverrides[email.id]
         : Boolean(email.unread);
+      const folder = Object.prototype.hasOwnProperty.call(folderOverrides, email.id)
+        ? folderOverrides[email.id]
+        : email.folder || "inbox";
       const invite = email.invite
         ? {
             ...email.invite,
@@ -219,6 +251,7 @@
         : [];
       return {
         ...email,
+        folder,
         unread,
         sender: applyPlaceholders(email.sender, tokens),
         senderEmail: applyPlaceholders(email.senderEmail, tokens),
@@ -232,17 +265,25 @@
     });
 
     const rawCal = Array.isArray(baseConfig.calendarEvents) ? baseConfig.calendarEvents : [];
-    const calendarEvents = rawCal.map((ev) => {
-      const evDate = addDays(todayMidnight, Number(ev.dayOffset || 0));
-      return {
-        ...ev,
-        dateObj: evDate,
-        dateKey: toDateKey(evDate),
-        organizerName: applyPlaceholders(ev.organizerName, tokens),
-        organizerEmail: applyPlaceholders(ev.organizerEmail, tokens),
-        meetingUrl: applyPlaceholders(ev.meetingUrl || "", tokens)
-      };
-    });
+    const calendarEvents = rawCal
+      .map((ev) => {
+        const evDate =
+          ev.workdayOffset !== undefined
+            ? addWorkdays(todayMidnight, ev.workdayOffset)
+            : addDays(todayMidnight, Number(ev.dayOffset || 0));
+        return {
+          ...ev,
+          dateObj: evDate,
+          dateKey: toDateKey(evDate),
+          organizerName: applyPlaceholders(ev.organizerName, tokens),
+          organizerEmail: applyPlaceholders(ev.organizerEmail, tokens),
+          meetingUrl: applyPlaceholders(ev.meetingUrl || "", tokens)
+        };
+      })
+      .filter((ev) => {
+        const day = ev.dateObj.getDay();
+        return day !== 0 && day !== 6;
+      });
 
     return {
       appName,
@@ -416,7 +457,13 @@
 
       grouped[groupName].forEach((email) => {
         const li = document.createElement("li");
-        li.className = "email-item" + (email.unread ? " unread" : "");
+        li.className = "email-swipe-wrap";
+
+        const bg = document.createElement("div");
+        bg.className = "email-swipe-bg";
+
+        const row = document.createElement("div");
+        row.className = "email-item" + (email.unread ? " unread" : "");
 
         const isOutgoing = state.activeFolder === "sent" || state.activeFolder === "drafts";
         const displayPeer = isOutgoing ? "To: " + (email.to || "Unknown") : email.sender || email.senderEmail || "Unknown";
@@ -474,14 +521,110 @@
         body.appendChild(mid);
         body.appendChild(preview);
 
-        li.appendChild(avatar);
-        li.appendChild(body);
-        li.addEventListener("click", () => {
+        row.appendChild(avatar);
+        row.appendChild(body);
+
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let isHorizontal = false;
+        let ignoreGesture = false;
+        let justSwiped = false;
+
+        row.addEventListener(
+          "touchstart",
+          (e) => {
+            if (!e.touches || e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            dx = 0;
+            isHorizontal = false;
+            ignoreGesture = false;
+          },
+          { passive: true }
+        );
+
+        row.addEventListener(
+          "touchmove",
+          (e) => {
+            if (ignoreGesture || !e.touches || e.touches.length !== 1) return;
+            const curX = e.touches[0].clientX;
+            const curY = e.touches[0].clientY;
+            const deltaX = curX - startX;
+            const deltaY = curY - startY;
+
+            if (!isHorizontal) {
+              if (Math.abs(deltaY) > 10 && Math.abs(deltaY) > Math.abs(deltaX)) {
+                ignoreGesture = true;
+                return;
+              }
+              if (Math.abs(deltaX) > 12 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+                isHorizontal = true;
+                row.classList.add("swiping");
+              } else {
+                return;
+              }
+            }
+
+            dx = Math.max(-130, Math.min(130, deltaX));
+            row.style.transform = "translateX(" + dx + "px)";
+
+            if (dx > 0) {
+              bg.className = "email-swipe-bg swipe-delete";
+              bg.innerHTML =
+                '<span class="email-swipe-action"><svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg><span>Delete</span></span>';
+            } else {
+              const nextLabel = email.unread ? "Mark read" : "Mark unread";
+              bg.className = "email-swipe-bg swipe-read";
+              bg.innerHTML =
+                '<span class="email-swipe-action"><span>' +
+                nextLabel +
+                '</span><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg></span>';
+            }
+          },
+          { passive: true }
+        );
+
+        row.addEventListener("touchend", () => {
+          row.classList.remove("swiping");
+          if (!isHorizontal) return;
+          justSwiped = true;
+          setTimeout(() => {
+            justSwiped = false;
+          }, 250);
+
+          if (dx <= -64) {
+            readStateOverrides[email.id] = !email.unread;
+            row.style.transform = "translateX(0)";
+            render();
+            showToast(readStateOverrides[email.id] ? "Marked as unread" : "Marked as read");
+            return;
+          }
+          if (dx >= 64) {
+            if (email.folder === "deleted") {
+              folderOverrides[email.id] = "__removed__";
+              showToast("Deleted permanently");
+            } else {
+              folderOverrides[email.id] = "deleted";
+              showToast("Moved to Deleted");
+            }
+            render();
+            return;
+          }
+          row.style.transform = "translateX(0)";
+          bg.className = "email-swipe-bg";
+          bg.innerHTML = "";
+        });
+
+        row.addEventListener("click", () => {
+          if (justSwiped) return;
           readStateOverrides[email.id] = false;
           state.selectedEmailId = email.id;
           render();
         });
 
+        li.appendChild(bg);
+        li.appendChild(row);
         ul.appendChild(li);
       });
 
@@ -977,10 +1120,21 @@
     const cfg = getEffectiveConfig();
     const email = cfg.emails.find((m) => m.id === state.selectedEmailId);
     if (email) {
-      readStateOverrides[email.id] = true;
+      readStateOverrides[email.id] = !email.unread;
       state.selectedEmailId = null;
       render();
-      showToast("Marked as unread");
+      showToast(readStateOverrides[email.id] ? "Marked as unread" : "Marked as read");
+    }
+  });
+
+  els.detailDeleteBtn.addEventListener("click", () => {
+    const cfg = getEffectiveConfig();
+    const email = cfg.emails.find((m) => m.id === state.selectedEmailId);
+    if (email) {
+      folderOverrides[email.id] = email.folder === "deleted" ? "__removed__" : "deleted";
+      state.selectedEmailId = null;
+      render();
+      showToast(email.folder === "deleted" ? "Deleted permanently" : "Moved to Deleted");
     }
   });
 
@@ -1087,6 +1241,7 @@
       state.calViewMonth = 11;
       state.calViewYear -= 1;
     }
+    state.calSelectedDateKey = toDateKey(new Date(state.calViewYear, state.calViewMonth, 1));
     render();
   });
 
@@ -1096,6 +1251,7 @@
       state.calViewMonth = 0;
       state.calViewYear += 1;
     }
+    state.calSelectedDateKey = toDateKey(new Date(state.calViewYear, state.calViewMonth, 1));
     render();
   });
 

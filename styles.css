@@ -243,12 +243,61 @@ body {
   padding: 0;
 }
 
+.email-swipe-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.email-swipe-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.email-swipe-bg.swipe-delete {
+  background: #c93b3b;
+  justify-content: flex-start;
+}
+
+.email-swipe-bg.swipe-read {
+  background: #1f6feb;
+  justify-content: flex-end;
+}
+
+.email-swipe-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.email-swipe-action svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
 .email-item {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 11px 16px;
+  background: var(--surface);
   cursor: pointer;
+  touch-action: pan-y;
+  transition: transform 0.18s ease;
+}
+
+.email-item.swiping {
+  transition: none;
 }
 
 .email-item:active {

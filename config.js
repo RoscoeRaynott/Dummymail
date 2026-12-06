@@ -20,32 +20,32 @@
   ];
 
   const inboxCatalog = [
-    ["Invitation: Weekly sync & roadmap", "I added two timeline items to Thursday's agenda—let me know if anything is missing.", "meeting", true, true],
+    ["Invitation: Weekly Sync & Roadmap Review", "Recurring weekly invite for our Thursday roadmap and milestone sync (Nov–Jan).", "meeting", true, true, { senderIdx: 1, title: "Weekly Sync & Roadmap Review", when: "Weekly • 11:00 AM - 11:45 AM", location: "Conference Room 4B", meetingUrl: "https://meet.{domain}/weekly-sync" }],
     ["Re: Updated project schedule", "Thanks for sending the revised dates. Looks solid on my end.", "link", true, false],
-    ["Calendar: Q4 planning session", "Calendar invite for our Q4 planning and budget review in Room 4B.", "calendar", true, true],
-    ["[Ops] Server maintenance this Sunday", "Routine patching runs 2:00 AM–4:00 AM Sunday. No downtime expected.", "none", false, false],
+    ["Invitation: Morning Standup (Mon / Wed / Fri)", "Recurring team standup series for November, December, and January.", "meeting", true, true, { senderIdx: 0, title: "Morning Standup", when: "Mon / Wed / Fri • 9:30 AM - 10:00 AM", location: "Virtual Team Meeting", meetingUrl: "https://meet.{domain}/standup" }],
+    ["[Ops] Server maintenance Wednesday night", "Routine patching runs 11:00 PM–1:00 AM Wednesday. No daytime impact expected.", "none", false, false],
     ["Quick question on the Q4 deck", "Did you get a chance to check slide 7 numbers before tomorrow's call?", "link", true, false],
     ["Fwd: Client onboarding checklist", "Forwarding the updated checklist from Morgan so everyone has the latest PDF.", "link", false, true],
-    ["Invitation: Design review walkthrough", "Join us for a 30-minute walkthrough of the mobile flow updates.", "meeting", true, false],
+    ["Invitation: Design Walkthrough", "Biweekly 45-minute walkthrough of the mobile flow and UI updates.", "meeting", true, false, { senderIdx: 5, title: "Design Walkthrough", when: "Biweekly • 1:30 PM - 2:15 PM", location: "Virtual Team Meeting", meetingUrl: "https://meet.{domain}/design-walkthrough" }],
     ["Action required: Annual security refresher", "Please complete the 15-minute module before Friday at 5:00 PM.", "link", true, true],
     ["Re: Team lunch next Wednesday", "Most people voted for the Mediterranean spot on 4th Street.", "none", false, false],
-    ["Calendar: Room 4B strategy sync", "Updated room location for tomorrow's 2:00 PM session.", "calendar", true, false],
+    ["Calendar: Monthly Budget & Resource Review", "Monthly series scheduled in Boardroom A across Nov, Dec, and Jan.", "calendar", true, false, { senderIdx: 10, title: "Monthly Budget & Resource Review", when: "Monthly • 1:00 PM - 2:00 PM", location: "Boardroom A", meetingUrl: "" }],
     ["Draft notes from sprint retrospective", "Captured the main action items and owner assignments in the shared doc.", "link", false, false],
     ["Reminder: Timesheets due Friday", "Submit your hours in the time portal before end of day Friday.", "link", true, false],
-    ["Invitation: Cross-team standup", "Recurring Tuesday/Thursday sync for engineering and operations.", "meeting", true, false],
+    ["Invitation: Sprint Planning", "Biweekly sprint planning series for engineering and product teams.", "meeting", true, false, { senderIdx: 4, title: "Sprint Planning", when: "Biweekly • 10:00 AM - 11:00 AM", location: "Virtual Team Meeting", meetingUrl: "https://meet.{domain}/sprint-planning" }],
     ["Updated travel & expense guidelines", "Minor updates to meal per-diem rates effective next month.", "link", false, false],
     ["Package ready at front desk", "Your replacement docking cable arrived and is waiting at reception.", "none", false, false],
     ["Monthly engagement snapshot", "Weekly active usage rose 14% compared to last month—full chart linked.", "link", false, true],
-    ["Calendar: Data workshop session", "Reserved your seat for Tuesday afternoon's hands-on workshop.", "calendar", true, false],
+    ["Calendar: Team Lunch & Learn", "Monthly lunch & learn series in the Commons Lounge (Nov–Jan).", "calendar", true, false, { senderIdx: 9, title: "Team Lunch & Learn", when: "Monthly • 12:00 PM - 1:00 PM", location: "Commons Lounge", meetingUrl: "" }],
     ["Re: Shared milestone tracker", "Added my estimates for Phase 2 and flagged two dependencies.", "link", true, false],
     ["Badge access renewal window", "Annual badge verification opens Monday; confirm via the portal.", "link", false, false],
-    ["Invitation: Vendor contract sync", "Quick 30-minute call to walk through the final legal redlines.", "meeting", true, true],
+    ["Invitation: Cross-Team Architecture Sync", "Weekly technical architecture sync across platform teams.", "meeting", true, true, { senderIdx: 6, title: "Cross-Team Architecture Sync", when: "Weekly • 3:30 PM - 4:15 PM", location: "Virtual Team Meeting", meetingUrl: "https://meet.{domain}/arch-sync" }],
     ["Holiday rotation coverage plan", "Sign up for your preferred on-call slot in the rotation sheet.", "link", true, false],
     ["Two-minute workplace survey", "Share quick feedback on office amenities before Thursday.", "link", false, false],
-    ["Calendar: Release readiness check", "Final pre-release sign-off with QA and release engineering.", "calendar", true, false],
+    ["Invitation: Release Readiness Check", "Weekly pre-release sign-off with QA and release engineering.", "meeting", true, false, { senderIdx: 7, title: "Release Readiness Check", when: "Weekly • 4:00 PM - 4:30 PM", location: "Virtual Team Meeting", meetingUrl: "https://meet.{domain}/release-check" }],
     ["December office supply order", "Reply or add items to the sheet if your team needs desk supplies.", "link", false, false],
     ["Parking permit renewal notice", "Permits expire on the 31st—renew online to keep gate access.", "link", true, false],
-    ["[Announcements] Winter town hall", "Save the date for our end-of-year town hall and Q&A.", "calendar", false, false],
+    ["Invitation: All-Hands Briefing", "Monthly company all-hands briefing series (Nov, Dec, and Jan).", "meeting", false, false, { senderIdx: 10, title: "All-Hands Briefing", when: "Monthly • 11:00 AM - 12:00 PM", location: "Main Auditorium / Stream", meetingUrl: "https://meet.{domain}/all-hands" }],
     ["Re: Database index tuning", "Query latency dropped by half after applying the composite index.", "none", false, false],
     ["Fwd: Updated brand color tokens", "Passing along the latest dark-mode palette specs from design.", "link", true, false],
     ["Invitation: Architecture office hours", "Drop in with any API or schema questions during Thursday office hours.", "meeting", false, false],
@@ -81,8 +81,8 @@
     { group: "Today", times: ["11:48 AM", "10:42 AM", "9:55 AM", "9:15 AM", "8:30 AM", "8:04 AM"] },
     { group: "Yesterday", times: ["5:20 PM", "4:12 PM", "2:45 PM", "1:10 PM", "11:05 AM", "9:38 AM", "8:50 AM"] },
     { group: "Last week", times: ["Fri", "Fri", "Fri", "Thu", "Thu", "Wed", "Wed", "Wed", "Tue", "Tue", "Mon", "Mon"] },
-    { group: "Two weeks ago", times: ["Nov 28", "Nov 27", "Nov 26", "Nov 25", "Nov 24", "Nov 23", "Nov 22"] },
-    { group: "Last month", times: ["Nov 20", "Nov 18", "Nov 16", "Nov 14", "Nov 12", "Nov 10", "Nov 8", "Nov 5", "Nov 3", "Nov 1"] }
+    { group: "Two weeks ago", times: ["Nov 27", "Nov 26", "Nov 25", "Nov 24", "Nov 23", "Nov 20", "Nov 19"] },
+    { group: "Last month", times: ["Nov 18", "Nov 17", "Nov 16", "Nov 13", "Nov 12", "Nov 11", "Nov 10", "Nov 9", "Nov 6", "Nov 4"] }
   ];
 
   const meetingSlots = [
@@ -96,8 +96,11 @@
   const emails = [];
   let msgCounter = 1;
 
-  inboxCatalog.forEach(([subject, preview, kind, isUnread, isImportant], i) => {
-    const sender = senders[i % senders.length];
+  inboxCatalog.forEach(([subject, preview, kind, isUnread, isImportant, customInvite], i) => {
+    const sender =
+      customInvite && customInvite.senderIdx !== undefined
+        ? senders[customInvite.senderIdx]
+        : senders[i % senders.length];
     const isFocused = i < 38;
     let bucket = timeBuckets[4];
     let time = "";
@@ -123,11 +126,21 @@
       kind === "meeting" || kind === "calendar"
         ? {
             type: kind,
-            title: subject.replace(/^(Invitation|Calendar|\[Announcements\]):\s*/i, ""),
-            when: meetingSlots[i % meetingSlots.length],
-            location: kind === "meeting" ? "Virtual Team Meeting" : "Conference Room 4B",
+            title: customInvite
+              ? customInvite.title
+              : subject.replace(/^(Invitation|Calendar|\[Announcements\]):\s*/i, ""),
+            when: customInvite ? customInvite.when : meetingSlots[i % meetingSlots.length],
+            location: customInvite
+              ? customInvite.location
+              : kind === "meeting"
+              ? "Virtual Team Meeting"
+              : "Conference Room 4B",
             organizer: sender.handle + "@{domain}",
-            meetingUrl: kind === "meeting" ? "https://meet.{domain}/" + slug : ""
+            meetingUrl: customInvite
+              ? customInvite.meetingUrl
+              : kind === "meeting"
+              ? "https://meet.{domain}/" + slug
+              : ""
           }
         : null;
 
@@ -173,8 +186,8 @@
     ["Re: Interview panel availability", "I can take the 1:30 PM Wednesday slot.", "Thu", "Last week"],
     ["Fwd: Travel policy update", "Passing along the updated guidelines for your trip next week.", "Wed", "Last week"],
     ["Re: Holiday rotation coverage plan", "Put my name down for the Tuesday morning window.", "Nov 26", "Two weeks ago"],
-    ["Thank you & follow-up notes", "Great working with everyone on yesterday's launch.", "Nov 21", "Two weeks ago"],
-    ["Re: Budget forecast check-in", "Confirmed—no changes needed on my cost center.", "Nov 15", "Last month"]
+    ["Thank you & follow-up notes", "Great working with everyone on yesterday's launch.", "Nov 20", "Two weeks ago"],
+    ["Re: Budget forecast check-in", "Confirmed—no changes needed on my cost center.", "Nov 13", "Last month"]
   ];
   sentSamples.forEach(([subject, preview, time, group], i) => {
     const peer = senders[(i + 1) % 8];
@@ -229,13 +242,13 @@
 
   // Archive, Deleted, Conversation History, Junk
   const extraFolders = [
-    ["archive", senders[9], "Holiday calendar reminder", "Check the updated holiday schedule on the internal portal.", "Nov 28", false],
+    ["archive", senders[9], "Holiday calendar reminder", "Check the updated holiday schedule on the internal portal.", "Nov 27", false],
     ["archive", senders[3], "Q3 wrap-up presentation", "Final slide deck and Q&A notes from Q3.", "Nov 24", false],
     ["archive", senders[5], "Onboarding welcome packet", "Links to team channels, handbook, and tools.", "Nov 18", false],
     ["archive", senders[1], "Signed project charter", "Keeping a copy of the signed charter for reference.", "Nov 11", false],
     ["archive", senders[6], "October expense summary", "All October receipts have been reconciled.", "Nov 4", false],
     ["deleted", senders[11], "Badge desk early closure", "The front badge desk closed at 3:00 PM Friday.", "Nov 27", false],
-    ["deleted", senders[8], "Resolved: Floor 3 printer notice", "Maintenance completed and queue cleared.", "Nov 22", false],
+    ["deleted", senders[8], "Resolved: Floor 3 printer notice", "Maintenance completed and queue cleared.", "Nov 20", false],
     ["deleted", senders[13], "RSVP reminder: Fall mixer", "Registration closed yesterday afternoon.", "Nov 16", false],
     ["deleted", senders[10], "Old room booking confirmation", "Cancelled reservation for Room 2A.", "Nov 9", false],
     ["history", senders[0], "Chat transcript: Tuesday sync", "Saved notes from Tuesday's quick check-in.", "Yesterday", false],
@@ -244,7 +257,7 @@
     ["junk", { name: "Digest Bot", handle: "digest", color: "#7e8694" }, "Automated weekly digest", "Summary of automated portal notifications for {userEmail}.", "Thu", true],
     ["junk", { name: "Alerts Bot", handle: "alerts", color: "#7e8694" }, "Daily activity summary", "Automated daily activity digest for {userEmail}.", "Tue", true],
     ["junk", { name: "System Mailer", handle: "noreply", color: "#7e8694" }, "Archive cleanup notice", "Automated retention notification for {userEmail}.", "Nov 23", false],
-    ["junk", { name: "Survey Bot", handle: "surveys", color: "#7e8694" }, "Reminder: Optional tool feedback", "Automated reminder sent to {userEmail}.", "Nov 14", true]
+    ["junk", { name: "Survey Bot", handle: "surveys", color: "#7e8694" }, "Reminder: Optional tool feedback", "Automated reminder sent to {userEmail}.", "Nov 13", true]
   ];
 
   extraFolders.forEach(([folder, sender, subject, body, time, unread], idx) => {
@@ -269,190 +282,239 @@
     });
   });
 
-  const calendarEvents = [
+  const calSeries = [
     {
-      id: "cal-1",
-      dayOffset: 0,
+      title: "Morning Standup",
       startTime: "9:30 AM",
       endTime: "10:00 AM",
-      title: "Morning Standup",
       location: "Virtual Team Meeting",
-      recurrence: "Every weekday",
+      recurrence: "Mon / Wed / Fri",
       color: "#3b8ef3",
-      organizerName: "Alex Rivera",
-      organizerEmail: "alex.rivera@{domain}",
+      organizer: senders[0],
       meetingUrl: "https://meet.{domain}/standup"
     },
     {
-      id: "cal-2",
-      dayOffset: 0,
+      title: "Weekly Sync & Roadmap Review",
       startTime: "11:00 AM",
       endTime: "11:45 AM",
-      title: "Weekly Sync & Roadmap Review",
       location: "Conference Room 4B",
-      recurrence: "Weekly on Sunday",
+      recurrence: "Weekly",
       color: "#4fb3c8",
-      organizerName: "Priya Patel",
-      organizerEmail: "priya.patel@{domain}",
+      organizer: senders[1],
       meetingUrl: "https://meet.{domain}/weekly-sync"
     },
     {
-      id: "cal-3",
-      dayOffset: 0,
-      startTime: "2:30 PM",
-      endTime: "3:15 PM",
-      title: "Project Milestone Check-in",
-      location: "Virtual Team Meeting",
-      recurrence: "One-time",
-      color: "#8a75d6",
-      organizerName: "Jordan Lee",
-      organizerEmail: "jordan.lee@{domain}",
-      meetingUrl: "https://meet.{domain}/milestone"
-    },
-    {
-      id: "cal-4",
-      dayOffset: 1,
+      title: "1:1 with Manager",
       startTime: "10:00 AM",
       endTime: "10:30 AM",
-      title: "1:1 with Manager",
       location: "Office 312 / Virtual",
-      recurrence: "Weekly on Monday",
+      recurrence: "Weekly",
       color: "#50a88f",
-      organizerName: "Morgan Chen",
-      organizerEmail: "morgan.chen@{domain}",
+      organizer: senders[3],
       meetingUrl: "https://meet.{domain}/one-on-one"
     },
     {
-      id: "cal-5",
-      dayOffset: 1,
-      startTime: "1:00 PM",
-      endTime: "2:00 PM",
-      title: "Q4 Budget & Resource Review",
-      location: "Boardroom A",
-      recurrence: "Monthly",
-      color: "#d96ea7",
-      organizerName: "Operations",
-      organizerEmail: "operations@{domain}",
-      meetingUrl: ""
-    },
-    {
-      id: "cal-6",
-      dayOffset: 2,
-      startTime: "11:00 AM",
-      endTime: "12:00 PM",
       title: "Design Walkthrough",
+      startTime: "1:30 PM",
+      endTime: "2:15 PM",
       location: "Virtual Team Meeting",
-      recurrence: "Biweekly on Tuesday",
-      color: "#3b8ef3",
-      organizerName: "Samira Khan",
-      organizerEmail: "samira.khan@{domain}",
+      recurrence: "Biweekly",
+      color: "#8a75d6",
+      organizer: senders[5],
       meetingUrl: "https://meet.{domain}/design-walkthrough"
     },
     {
-      id: "cal-7",
-      dayOffset: 2,
+      title: "Cross-Team Architecture Sync",
       startTime: "3:30 PM",
       endTime: "4:15 PM",
-      title: "Cross-Team Architecture Sync",
       location: "Virtual Team Meeting",
-      recurrence: "Weekly on Tuesday",
+      recurrence: "Weekly",
       color: "#c27c5c",
-      organizerName: "Daniel Kim",
-      organizerEmail: "daniel.kim@{domain}",
+      organizer: senders[6],
       meetingUrl: "https://meet.{domain}/arch-sync"
     },
     {
-      id: "cal-8",
-      dayOffset: 3,
-      startTime: "12:00 PM",
-      endTime: "1:00 PM",
-      title: "Team Lunch & Learn",
-      location: "Commons Lounge",
-      recurrence: "Monthly",
-      color: "#68a377",
-      organizerName: "HR Team",
-      organizerEmail: "hr@{domain}",
-      meetingUrl: ""
-    },
-    {
-      id: "cal-9",
-      dayOffset: 4,
-      startTime: "10:00 AM",
-      endTime: "10:45 AM",
       title: "Sprint Planning",
+      startTime: "10:00 AM",
+      endTime: "11:00 AM",
       location: "Virtual Team Meeting",
-      recurrence: "Biweekly on Thursday",
+      recurrence: "Biweekly",
       color: "#3b8ef3",
-      organizerName: "Taylor Brooks",
-      organizerEmail: "taylor.brooks@{domain}",
+      organizer: senders[4],
       meetingUrl: "https://meet.{domain}/sprint-planning"
     },
     {
-      id: "cal-10",
-      dayOffset: 4,
+      title: "Release Readiness Check",
       startTime: "4:00 PM",
       endTime: "4:30 PM",
-      title: "Release Readiness Check",
       location: "Virtual Team Meeting",
-      recurrence: "Weekly on Thursday",
+      recurrence: "Weekly",
       color: "#f25f5c",
-      organizerName: "Elena Ortiz",
-      organizerEmail: "elena.ortiz@{domain}",
+      organizer: senders[7],
       meetingUrl: "https://meet.{domain}/release-check"
     },
     {
-      id: "cal-11",
-      dayOffset: 5,
-      startTime: "10:30 AM",
-      endTime: "11:15 AM",
+      title: "Monthly Budget & Resource Review",
+      startTime: "1:00 PM",
+      endTime: "2:00 PM",
+      location: "Boardroom A",
+      recurrence: "Monthly",
+      color: "#d96ea7",
+      organizer: senders[10],
+      meetingUrl: ""
+    },
+    {
       title: "All-Hands Briefing",
+      startTime: "11:00 AM",
+      endTime: "12:00 PM",
       location: "Main Auditorium / Stream",
       recurrence: "Monthly",
       color: "#9c7bd1",
-      organizerName: "Operations",
-      organizerEmail: "operations@{domain}",
+      organizer: senders[10],
       meetingUrl: "https://meet.{domain}/all-hands"
     },
     {
-      id: "cal-12",
-      dayOffset: 7,
-      startTime: "9:30 AM",
-      endTime: "10:00 AM",
-      title: "Morning Standup",
-      location: "Virtual Team Meeting",
-      recurrence: "Every weekday",
-      color: "#3b8ef3",
-      organizerName: "Alex Rivera",
-      organizerEmail: "alex.rivera@{domain}",
-      meetingUrl: "https://meet.{domain}/standup"
-    },
-    {
-      id: "cal-13",
-      dayOffset: 10,
-      startTime: "2:00 PM",
-      endTime: "3:00 PM",
-      title: "Data Workshop Session",
-      location: "Training Room 2",
-      recurrence: "One-time",
-      color: "#4fb3c8",
-      organizerName: "Priya Patel",
-      organizerEmail: "priya.patel@{domain}",
-      meetingUrl: "https://meet.{domain}/workshop"
-    },
-    {
-      id: "cal-14",
-      dayOffset: 14,
-      startTime: "11:00 AM",
-      endTime: "12:00 PM",
-      title: "Year-End Wrap-Up",
-      location: "Virtual Team Meeting",
-      recurrence: "Annual",
-      color: "#50a88f",
-      organizerName: "Morgan Chen",
-      organizerEmail: "morgan.chen@{domain}",
-      meetingUrl: "https://meet.{domain}/wrap-up"
+      title: "Team Lunch & Learn",
+      startTime: "12:00 PM",
+      endTime: "1:00 PM",
+      location: "Commons Lounge",
+      recurrence: "Monthly",
+      color: "#68a377",
+      organizer: senders[9],
+      meetingUrl: ""
     }
   ];
+
+  const calendarEvents = [];
+  let calCounter = 1;
+  // Cover ~8 weeks backward (Nov) through ~8 weeks forward (Jan) on weekdays only
+  for (let w = -25; w <= 39; w++) {
+    if (Math.abs(w) % 2 === 0) {
+      const s = calSeries[0];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    }
+    const mod5 = ((w % 5) + 5) % 5;
+    if (mod5 === 0) {
+      const s = calSeries[1];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    } else if (mod5 === 1) {
+      const s = calSeries[2];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    } else if (mod5 === 2) {
+      const s = Math.abs(w) % 10 < 5 ? calSeries[3] : calSeries[4];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    } else if (mod5 === 3) {
+      const s = Math.abs(w) % 10 < 5 ? calSeries[5] : calSeries[9];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    } else if (mod5 === 4) {
+      const s = calSeries[6];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    }
+    if (w === -18 || w === 2 || w === 22) {
+      const s = calSeries[7];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    }
+    if (w === -12 || w === 8 || w === 28) {
+      const s = calSeries[8];
+      calendarEvents.push({
+        id: "cal-" + calCounter++,
+        workdayOffset: w,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        title: s.title,
+        location: s.location,
+        recurrence: s.recurrence,
+        color: s.color,
+        organizerName: s.organizer.name,
+        organizerEmail: s.organizer.handle + "@{domain}",
+        meetingUrl: s.meetingUrl
+      });
+    }
+  }
 
   window.APP_CONFIG = {
     appName: "Dummymail",
