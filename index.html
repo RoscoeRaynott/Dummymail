@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" id="theme-color-meta" />
   <title>Dummymail</title>
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -64,27 +64,37 @@
 
     <!-- Calendar View (2nd Bottom Tab) -->
     <section class="main-content hidden" id="calendar-view" aria-label="Calendar">
-      <div class="section-header">Upcoming</div>
-      <div class="calendar-card">
-        <div class="cal-date-pill">
-          <span class="cal-day">Today</span>
-          <span class="cal-sub" id="cal-account-label">user@example.com</span>
+      <div class="cal-toolbar">
+        <div class="cal-month-nav">
+          <button class="icon-btn cal-nav-btn" id="cal-prev-btn" type="button" aria-label="Previous month">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            </svg>
+          </button>
+          <span class="cal-month-label" id="cal-month-label">December 2026</span>
+          <button class="icon-btn cal-nav-btn" id="cal-next-btn" type="button" aria-label="Next month">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
+            </svg>
+          </button>
         </div>
-        <div class="cal-event">
-          <div class="cal-time">11:00 AM</div>
-          <div>
-            <div class="cal-title">Weekly sync</div>
-            <div class="cal-loc">Conference Room B</div>
-          </div>
-        </div>
-        <div class="cal-event">
-          <div class="cal-time">2:30 PM</div>
-          <div>
-            <div class="cal-title">Project milestone review</div>
-            <div class="cal-loc">Online</div>
-          </div>
+        <div class="cal-toolbar-right">
+          <button class="filter-chip-btn" id="cal-today-btn" type="button">Today</button>
         </div>
       </div>
+
+      <div class="cal-grid-wrap">
+        <div class="cal-weekdays">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+
+      <div class="cal-agenda-header">
+        <span id="cal-agenda-title">Schedule</span>
+        <span class="cal-sub" id="cal-account-label">user@example.com</span>
+      </div>
+      <div class="cal-agenda-list" id="cal-agenda-list"></div>
     </section>
 
     <!-- Email Detail View -->
@@ -301,10 +311,25 @@
       </div>
     </div>
 
+    <!-- Event Detail Modal -->
+    <div class="modal-backdrop hidden" id="event-modal" role="dialog" aria-modal="true" aria-labelledby="event-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="event-modal-title">Event</h2>
+          <button class="icon-btn" id="event-close-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-form" id="event-modal-body"></div>
+      </div>
+    </div>
+
     <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
   </div>
 
-  <script src="./config.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./config.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
 </body>
 </html>

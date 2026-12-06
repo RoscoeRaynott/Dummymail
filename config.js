@@ -230,6 +230,191 @@
     });
   });
 
+  const calendarEvents = [
+    {
+      id: "cal-1",
+      dayOffset: 0,
+      startTime: "9:30 AM",
+      endTime: "10:00 AM",
+      title: "Morning Standup",
+      location: "Virtual Team Meeting",
+      recurrence: "Every weekday",
+      color: "#3b8ef3",
+      organizerName: "Alex Rivera",
+      organizerEmail: "alex.rivera@{domain}",
+      meetingUrl: "https://meet.{domain}/standup"
+    },
+    {
+      id: "cal-2",
+      dayOffset: 0,
+      startTime: "11:00 AM",
+      endTime: "11:45 AM",
+      title: "Weekly Sync & Roadmap Review",
+      location: "Conference Room 4B",
+      recurrence: "Weekly on Sunday",
+      color: "#4fb3c8",
+      organizerName: "Priya Patel",
+      organizerEmail: "priya.patel@{domain}",
+      meetingUrl: "https://meet.{domain}/weekly-sync"
+    },
+    {
+      id: "cal-3",
+      dayOffset: 0,
+      startTime: "2:30 PM",
+      endTime: "3:15 PM",
+      title: "Project Milestone Check-in",
+      location: "Virtual Team Meeting",
+      recurrence: "One-time",
+      color: "#8a75d6",
+      organizerName: "Jordan Lee",
+      organizerEmail: "jordan.lee@{domain}",
+      meetingUrl: "https://meet.{domain}/milestone"
+    },
+    {
+      id: "cal-4",
+      dayOffset: 1,
+      startTime: "10:00 AM",
+      endTime: "10:30 AM",
+      title: "1:1 with Manager",
+      location: "Office 312 / Virtual",
+      recurrence: "Weekly on Monday",
+      color: "#50a88f",
+      organizerName: "Morgan Chen",
+      organizerEmail: "morgan.chen@{domain}",
+      meetingUrl: "https://meet.{domain}/one-on-one"
+    },
+    {
+      id: "cal-5",
+      dayOffset: 1,
+      startTime: "1:00 PM",
+      endTime: "2:00 PM",
+      title: "Q4 Budget & Resource Review",
+      location: "Boardroom A",
+      recurrence: "Monthly",
+      color: "#d96ea7",
+      organizerName: "Operations",
+      organizerEmail: "operations@{domain}",
+      meetingUrl: ""
+    },
+    {
+      id: "cal-6",
+      dayOffset: 2,
+      startTime: "11:00 AM",
+      endTime: "12:00 PM",
+      title: "Design Walkthrough",
+      location: "Virtual Team Meeting",
+      recurrence: "Biweekly on Tuesday",
+      color: "#3b8ef3",
+      organizerName: "Samira Khan",
+      organizerEmail: "samira.khan@{domain}",
+      meetingUrl: "https://meet.{domain}/design-walkthrough"
+    },
+    {
+      id: "cal-7",
+      dayOffset: 2,
+      startTime: "3:30 PM",
+      endTime: "4:15 PM",
+      title: "Cross-Team Architecture Sync",
+      location: "Virtual Team Meeting",
+      recurrence: "Weekly on Tuesday",
+      color: "#c27c5c",
+      organizerName: "Daniel Kim",
+      organizerEmail: "daniel.kim@{domain}",
+      meetingUrl: "https://meet.{domain}/arch-sync"
+    },
+    {
+      id: "cal-8",
+      dayOffset: 3,
+      startTime: "12:00 PM",
+      endTime: "1:00 PM",
+      title: "Team Lunch & Learn",
+      location: "Commons Lounge",
+      recurrence: "Monthly",
+      color: "#68a377",
+      organizerName: "HR Team",
+      organizerEmail: "hr@{domain}",
+      meetingUrl: ""
+    },
+    {
+      id: "cal-9",
+      dayOffset: 4,
+      startTime: "10:00 AM",
+      endTime: "10:45 AM",
+      title: "Sprint Planning",
+      location: "Virtual Team Meeting",
+      recurrence: "Biweekly on Thursday",
+      color: "#3b8ef3",
+      organizerName: "Taylor Brooks",
+      organizerEmail: "taylor.brooks@{domain}",
+      meetingUrl: "https://meet.{domain}/sprint-planning"
+    },
+    {
+      id: "cal-10",
+      dayOffset: 4,
+      startTime: "4:00 PM",
+      endTime: "4:30 PM",
+      title: "Release Readiness Check",
+      location: "Virtual Team Meeting",
+      recurrence: "Weekly on Thursday",
+      color: "#f25f5c",
+      organizerName: "Elena Ortiz",
+      organizerEmail: "elena.ortiz@{domain}",
+      meetingUrl: "https://meet.{domain}/release-check"
+    },
+    {
+      id: "cal-11",
+      dayOffset: 5,
+      startTime: "10:30 AM",
+      endTime: "11:15 AM",
+      title: "All-Hands Briefing",
+      location: "Main Auditorium / Stream",
+      recurrence: "Monthly",
+      color: "#9c7bd1",
+      organizerName: "Operations",
+      organizerEmail: "operations@{domain}",
+      meetingUrl: "https://meet.{domain}/all-hands"
+    },
+    {
+      id: "cal-12",
+      dayOffset: 7,
+      startTime: "9:30 AM",
+      endTime: "10:00 AM",
+      title: "Morning Standup",
+      location: "Virtual Team Meeting",
+      recurrence: "Every weekday",
+      color: "#3b8ef3",
+      organizerName: "Alex Rivera",
+      organizerEmail: "alex.rivera@{domain}",
+      meetingUrl: "https://meet.{domain}/standup"
+    },
+    {
+      id: "cal-13",
+      dayOffset: 10,
+      startTime: "2:00 PM",
+      endTime: "3:00 PM",
+      title: "Data Workshop Session",
+      location: "Training Room 2",
+      recurrence: "One-time",
+      color: "#4fb3c8",
+      organizerName: "Priya Patel",
+      organizerEmail: "priya.patel@{domain}",
+      meetingUrl: "https://meet.{domain}/workshop"
+    },
+    {
+      id: "cal-14",
+      dayOffset: 14,
+      startTime: "11:00 AM",
+      endTime: "12:00 PM",
+      title: "Year-End Wrap-Up",
+      location: "Virtual Team Meeting",
+      recurrence: "Annual",
+      color: "#50a88f",
+      organizerName: "Morgan Chen",
+      organizerEmail: "morgan.chen@{domain}",
+      meetingUrl: "https://meet.{domain}/wrap-up"
+    }
+  ];
+
   window.APP_CONFIG = {
     appName: "Dummymail",
     institutionName: "Demo Organization",
@@ -247,6 +432,7 @@
       { id: "history", label: "Conversation History", favorite: false },
       { id: "junk", label: "Junk", favorite: false }
     ],
-    emails
+    emails,
+    calendarEvents
   };
 })();

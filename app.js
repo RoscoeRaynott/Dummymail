@@ -21,6 +21,9 @@
   let customOverrides = loadOverrides();
   const readStateOverrides = {};
   const rsvpOverrides = {};
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+
   let state = {
     activeFolder: "inbox",
     activeTab: "focused",
@@ -29,7 +32,10 @@
     searchQuery: "",
     selectedEmailId: null,
     pendingLogoUrl: null,
-    pendingInstLogoUrl: null
+    pendingInstLogoUrl: null,
+    calViewYear: todayMidnight.getFullYear(),
+    calViewMonth: todayMidnight.getMonth(),
+    calSelectedDateKey: toDateKey(todayMidnight)
   };
 
   const els = {
@@ -51,7 +57,18 @@
     emptyTitle: document.getElementById("empty-title"),
     emptyDesc: document.getElementById("empty-desc"),
     calendarView: document.getElementById("calendar-view"),
+    calPrevBtn: document.getElementById("cal-prev-btn"),
+    calNextBtn: document.getElementById("cal-next-btn"),
+    calMonthLabel: document.getElementById("cal-month-label"),
+    calTodayBtn: document.getElementById("cal-today-btn"),
+    calGrid: document.getElementById("cal-grid"),
+    calAgendaTitle: document.getElementById("cal-agenda-title"),
     calAccountLabel: document.getElementById("cal-account-label"),
+    calAgendaList: document.getElementById("cal-agenda-list"),
+    eventModal: document.getElementById("event-modal"),
+    eventModalTitle: document.getElementById("event-modal-title"),
+    eventModalBody: document.getElementById("event-modal-body"),
+    eventCloseBtn: document.getElementById("event-close-btn"),
     detailView: document.getElementById("detail-view"),
     detailBackBtn: document.getElementById("detail-back-btn"),
     detailUnreadBtn: document.getElementById("detail-unread-btn"),
@@ -130,6 +147,33 @@
     return domain || "example.com";
   }
 
+  function toDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  function addDays(baseDate, offset) {
+    const copy = new Date(baseDate.getTime());
+    copy.setDate(copy.getDate() + offset);
+    return copy;
+  }
+
+  function formatDayHeading(dateObj) {
+    const key = toDateKey(dateObj);
+    const todayKey = toDateKey(todayMidnight);
+    const tomorrowKey = toDateKey(addDays(todayMidnight, 1));
+    const label = dateObj.toLocaleDateString(undefined, {
+      weekday: "short",
+      month: "short",
+      day: "numeric"
+    });
+    if (key === todayKey) return label + " • Today";
+    if (key === tomorrowKey) return label + " • Tomorrow";
+    return label;
+  }
+
   function applyPlaceholders(value, tokens) {
     return String(value || "")
       .replace(/\{domain\}/g, tokens.domain)
@@ -180,6 +224,19 @@
       };
     });
 
+    const rawCal = Array.isArray(baseConfig.calendarEvents) ? baseConfig.calendarEvents : [];
+    const calendarEvents = rawCal.map((ev) => {
+      const evDate = addDays(todayMidnight, Number(ev.dayOffset || 0));
+      return {
+        ...ev,
+        dateObj: evDate,
+        dateKey: toDateKey(evDate),
+        organizerName: applyPlaceholders(ev.organizerName, tokens),
+        organizerEmail: applyPlaceholders(ev.organizerEmail, tokens),
+        meetingUrl: applyPlaceholders(ev.meetingUrl || "", tokens)
+      };
+    });
+
     return {
       appName,
       institutionName,
@@ -193,7 +250,8 @@
           : baseConfig.institutionLogoUrl || "",
       accentColor: baseConfig.accentColor || "#3b8ef3",
       folders: Array.isArray(baseConfig.folders) ? baseConfig.folders : [],
-      emails
+      emails,
+      calendarEvents
     };
   }
 
@@ -434,6 +492,7 @@
       els.filterStrip.classList.add("hidden");
       els.calendarView.classList.remove("hidden");
       els.composeBtn.classList.add("hidden");
+      renderCalendar(cfg);
       return;
     }
 
@@ -555,6 +614,202 @@
     });
   }
 
+  function renderCalendar(cfg) {
+    const viewDate = new Date(state.calViewYear, state.calViewMonth, 1);
+    els.calMonthLabel.textContent = viewDate.toLocaleDateString(undefined, {
+      month: "long",
+      year: "numeric"
+    });
+
+    const eventsByDate = {};
+    cfg.calendarEvents.forEach((ev) => {
+      if (!eventsByDate[ev.dateKey]) eventsByDate[ev.dateKey] = [];
+      eventsByDate[ev.dateKey].push(ev);
+    });
+
+    const firstWeekday = viewDate.getDay();
+    const gridStart = addDays(viewDate, -firstWeekday);
+    const todayKey = toDateKey(todayMidnight);
+    els.calGrid.innerHTML = "";
+
+    for (let i = 0; i < 42; i++) {
+      const cellDate = addDays(gridStart, i);
+      const key = toDateKey(cellDate);
+      const cell = document.createElement("button");
+      cell.type = "button";
+      cell.className = "cal-cell";
+      if (cellDate.getMonth() !== state.calViewMonth) cell.classList.add("outside");
+      if (key === todayKey) cell.classList.add("today");
+      if (key === state.calSelectedDateKey) cell.classList.add("selected");
+
+      const num = document.createElement("span");
+      num.className = "cal-num";
+      num.textContent = String(cellDate.getDate());
+      cell.appendChild(num);
+
+      const dots = document.createElement("span");
+      dots.className = "cal-dots";
+      const dayEvents = eventsByDate[key] || [];
+      dayEvents.slice(0, 3).forEach((ev) => {
+        const dot = document.createElement("span");
+        dot.className = "cal-dot";
+        if (key !== state.calSelectedDateKey) {
+          dot.style.background = ev.color || "var(--accent)";
+        }
+        dots.appendChild(dot);
+      });
+      cell.appendChild(dots);
+
+      cell.addEventListener("click", () => {
+        state.calSelectedDateKey = key;
+        state.calViewYear = cellDate.getFullYear();
+        state.calViewMonth = cellDate.getMonth();
+        renderCalendar(cfg);
+      });
+      els.calGrid.appendChild(cell);
+    }
+
+    renderCalendarAgenda(cfg, eventsByDate);
+  }
+
+  function renderCalendarAgenda(cfg, eventsByDate) {
+    const selectedEvents = eventsByDate[state.calSelectedDateKey] || [];
+    const upcomingEvents = cfg.calendarEvents.filter(
+      (ev) => ev.dateKey >= state.calSelectedDateKey
+    );
+    const listToShow = upcomingEvents.length > 0 ? upcomingEvents : cfg.calendarEvents;
+
+    els.calAgendaTitle.textContent =
+      selectedEvents.length > 0 ? "Agenda" : "Upcoming schedule";
+    els.calAgendaList.innerHTML = "";
+
+    if (selectedEvents.length === 0) {
+      const notice = document.createElement("div");
+      notice.className = "cal-empty-day";
+      notice.textContent = "No events on selected day — showing upcoming schedule below.";
+      els.calAgendaList.appendChild(notice);
+    }
+
+    const grouped = {};
+    listToShow.forEach((ev) => {
+      if (!grouped[ev.dateKey]) grouped[ev.dateKey] = [];
+      grouped[ev.dateKey].push(ev);
+    });
+
+    const todayKey = toDateKey(todayMidnight);
+    Object.keys(grouped)
+      .sort()
+      .forEach((dateKey) => {
+        const dayWrap = document.createElement("div");
+        dayWrap.className = "cal-day-group";
+
+        const firstEv = grouped[dateKey][0];
+        const heading = document.createElement("div");
+        heading.className = "cal-day-title" + (dateKey === todayKey ? " is-today" : "");
+        heading.textContent = formatDayHeading(firstEv.dateObj);
+        dayWrap.appendChild(heading);
+
+        grouped[dateKey].forEach((ev) => {
+          const item = document.createElement("div");
+          item.className = "cal-agenda-item";
+
+          const bar = document.createElement("div");
+          bar.className = "cal-agenda-bar";
+          bar.style.background = ev.color || "var(--accent)";
+
+          const times = document.createElement("div");
+          times.className = "cal-agenda-times";
+          const start = document.createElement("strong");
+          start.textContent = ev.startTime;
+          const end = document.createElement("span");
+          end.textContent = ev.endTime;
+          times.appendChild(start);
+          times.appendChild(end);
+
+          const info = document.createElement("div");
+          info.className = "cal-agenda-info";
+          const title = document.createElement("div");
+          title.className = "cal-title";
+          title.textContent = ev.title;
+          const loc = document.createElement("div");
+          loc.className = "cal-loc";
+          loc.textContent = ev.location + " • " + ev.organizerEmail;
+          info.appendChild(title);
+          info.appendChild(loc);
+
+          item.appendChild(bar);
+          item.appendChild(times);
+          item.appendChild(info);
+          item.addEventListener("click", () => openEventModal(ev, cfg));
+          dayWrap.appendChild(item);
+        });
+
+        els.calAgendaList.appendChild(dayWrap);
+      });
+  }
+
+  function openEventModal(ev, cfg) {
+    els.eventModalTitle.textContent = ev.title;
+    els.eventModalBody.innerHTML = "";
+
+    const timeLine = document.createElement("div");
+    timeLine.className = "invite-meta";
+    timeLine.textContent =
+      formatDayHeading(ev.dateObj) + " • " + ev.startTime + " - " + ev.endTime;
+
+    const recLine = document.createElement("div");
+    recLine.className = "invite-meta";
+    recLine.textContent = "Recurrence: " + (ev.recurrence || "One-time");
+
+    const locLine = document.createElement("div");
+    locLine.className = "invite-meta";
+    locLine.textContent = "Location: " + ev.location;
+
+    const orgLine = document.createElement("div");
+    orgLine.className = "invite-meta";
+    orgLine.textContent =
+      "Organizer: " + ev.organizerName + " (" + ev.organizerEmail + ")";
+
+    const attLine = document.createElement("div");
+    attLine.className = "invite-meta";
+    attLine.textContent = "Attendee: " + cfg.accountEmail;
+
+    els.eventModalBody.appendChild(timeLine);
+    els.eventModalBody.appendChild(recLine);
+    els.eventModalBody.appendChild(locLine);
+    els.eventModalBody.appendChild(orgLine);
+    els.eventModalBody.appendChild(attLine);
+
+    if (ev.meetingUrl) {
+      const joinBtn = document.createElement("button");
+      joinBtn.type = "button";
+      joinBtn.className = "join-meeting-btn";
+      joinBtn.textContent = "Join Team Meeting";
+      joinBtn.addEventListener("click", () => {
+        showToast("Demo meeting link: " + ev.meetingUrl);
+      });
+      els.eventModalBody.appendChild(joinBtn);
+    }
+
+    const rsvpRow = document.createElement("div");
+    rsvpRow.className = "invite-actions";
+    ["Accept", "Tentative", "Decline"].forEach((choice) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rsvp-btn" + (rsvpOverrides[ev.id] === choice ? " active" : "");
+      btn.textContent = choice;
+      btn.addEventListener("click", () => {
+        rsvpOverrides[ev.id] = choice;
+        openEventModal(ev, cfg);
+        showToast("RSVP: " + choice);
+      });
+      rsvpRow.appendChild(btn);
+    });
+    els.eventModalBody.appendChild(rsvpRow);
+
+    els.eventModal.classList.remove("hidden");
+  }
+
   function render() {
     const cfg = getEffectiveConfig();
     renderBranding(cfg);
@@ -613,7 +868,8 @@
         state.pendingInstLogoUrl !== null ? state.pendingInstLogoUrl : cfg.institutionLogoUrl,
       accentColor: cfg.accentColor,
       folders: cfg.folders,
-      emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : []
+      emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : [],
+      calendarEvents: Array.isArray(baseConfig.calendarEvents) ? baseConfig.calendarEvents : []
     };
     return "window.APP_CONFIG = " + JSON.stringify(exported, null, 2) + ";\n";
   }
@@ -803,6 +1059,35 @@
   });
   els.composeDismissBtn.addEventListener("click", () => {
     els.composeModal.classList.add("hidden");
+  });
+
+  els.calPrevBtn.addEventListener("click", () => {
+    state.calViewMonth -= 1;
+    if (state.calViewMonth < 0) {
+      state.calViewMonth = 11;
+      state.calViewYear -= 1;
+    }
+    render();
+  });
+
+  els.calNextBtn.addEventListener("click", () => {
+    state.calViewMonth += 1;
+    if (state.calViewMonth > 11) {
+      state.calViewMonth = 0;
+      state.calViewYear += 1;
+    }
+    render();
+  });
+
+  els.calTodayBtn.addEventListener("click", () => {
+    state.calViewYear = todayMidnight.getFullYear();
+    state.calViewMonth = todayMidnight.getMonth();
+    state.calSelectedDateKey = toDateKey(todayMidnight);
+    render();
+  });
+
+  els.eventCloseBtn.addEventListener("click", () => {
+    els.eventModal.classList.add("hidden");
   });
 
   render();
