@@ -122,6 +122,36 @@
     }
 
     const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let displaySender = sender.name;
+    let onBehalfOf = "";
+    let toSummary = "{userEmail}";
+    let toFull = "{userEmail}";
+    let ccFull = "";
+
+    if (i % 5 === 1) {
+      const groupList = i % 2 === 1 ? "Eng-all" : "Team-updates";
+      const listHandle = groupList.toLowerCase();
+      displaySender = sender.name + " via " + groupList;
+      toSummary = listHandle + "@{domain}";
+      toFull = listHandle + "@{domain} (includes {userEmail})";
+    } else if (i % 7 === 2) {
+      onBehalfOf = "Operations <operations@{domain}>";
+      toSummary = "me, Alex, Priya +3";
+      toFull =
+        "{userEmail}, alex.rivera@{domain}, priya.patel@{domain}, morgan.chen@{domain}, daniel.kim@{domain}, elena.ortiz@{domain}";
+      ccFull = "leads@{domain}";
+    } else if (i % 4 === 3) {
+      toSummary = "me, " + senders[(i + 1) % 8].name.split(" ")[0] + ", +2 others";
+      toFull =
+        "{userEmail}, " +
+        senders[(i + 1) % 8].handle +
+        "@{domain}, " +
+        senders[(i + 2) % 8].handle +
+        "@{domain}, " +
+        senders[(i + 3) % 8].handle +
+        "@{domain}";
+    }
+
     const invite =
       kind === "meeting" || kind === "calendar"
         ? {
@@ -166,9 +196,12 @@
       important: isImportant,
       hasAttachment: i % 3 === 0 || kind === "calendar",
       avatarColor: sender.color,
-      sender: sender.name,
+      sender: displaySender,
       senderEmail: sender.handle + "@{domain}",
-      to: "{userEmail}",
+      onBehalfOf,
+      to: toSummary,
+      toFull,
+      cc: ccFull,
       time,
       subject,
       preview,
@@ -270,9 +303,12 @@
       important: false,
       hasAttachment: idx % 3 === 0,
       avatarColor: sender.color,
-      sender: sender.name,
+      sender: displaySender,
       senderEmail: sender.handle + "@{domain}",
-      to: "{userEmail}",
+      onBehalfOf,
+      to: toSummary,
+      toFull,
+      cc: ccFull,
       time,
       subject,
       preview: body,
@@ -516,6 +552,35 @@
     }
   }
 
+  const dailyTemplates = [
+    ["Invitation: Mid-week project sync", "Quick 30-minute sync to review open action items and blockers.", "meeting", "focused", true],
+    ["Quick question about tomorrow's handoff", "Could you confirm whether the updated summary is ready to share?", "ask", "focused", false],
+    ["[Ops] Weekly facilities & desk update", "Updated room booking guidelines and building hours for this week.", "general", "other", false],
+    ["Can you take a look at the draft slides?", "Added two new charts on slides 4 and 5—let me know your thoughts.", "ask", "focused", false],
+    ["Invitation: Product & engineering check-in", "Biweekly alignment call to walk through upcoming milestones.", "meeting", "focused", true],
+    ["Reminder: Submit weekly status notes", "Please drop your bullet points in the shared status doc by 4:00 PM.", "general", "focused", false],
+    ["Availability for a quick 15-min call?", "Are you free around 2:00 PM today or tomorrow morning to sync?", "ask", "focused", false],
+    ["[Digest] Morning team announcements", "Today's highlights, upcoming workshops, and shared resource links.", "general", "other", false],
+    ["Invitation: Q1 roadmap kickoff prep", "Pre-read and agenda for our upcoming planning discussion.", "meeting", "focused", false],
+    ["Follow-up: Document sign-off needed", "Could you approve the updated onboarding doc when you have a minute?", "ask", "focused", true],
+    ["Updated shared budget workbook", "Refreshed the Q4 actuals tab with yesterday's numbers.", "general", "focused", false],
+    ["[Alerts] Weekly workspace summary", "Summary of shared folder updates and recent document activity.", "general", "other", false],
+    ["Invitation: Design & UX feedback session", "Walkthrough of the latest mobile screen mockups and flow tweaks.", "meeting", "focused", false],
+    ["Quick check on client timeline", "Are we still targeting Friday afternoon for sending the final pack?", "ask", "focused", false],
+    ["New training session dates posted", "Added three optional afternoon workshops to the internal calendar.", "general", "focused", false],
+    ["Invitation: Cross-team architecture review", "Open office hours to discuss integration details and timelines.", "meeting", "focused", false],
+    ["Question regarding travel reimbursement", "Should I attach the itemized hotel receipt to the same expense form?", "ask", "focused", false],
+    ["[Ops] Updated holiday office schedule", "Reminder of adjusted reception hours later this month.", "general", "other", false]
+  ];
+
+  const dailyCafeteriaMenus = [
+    ["Today's Cafeteria Menu: Mediterranean Grain Bowl & Herb Chicken", "Hot bar: Herb-roasted chicken, lemon quinoa, roasted veggies. Soup: Tomato basil.", "Main Dining Hall open 7:30 AM–2:30 PM. Grill special: turkey avocado melt."],
+    ["Today's Cafeteria Menu: Teriyaki Salmon & Sesame Noodles", "Hot bar: Glazed salmon, stir-fry bok choy, steamed jasmine rice. Soup: Miso tofu.", "Main Dining Hall open 7:30 AM–2:30 PM. Salad bar: crispy sesame ginger."],
+    ["Today's Cafeteria Menu: Southwest Tacos & Black Bean Soup", "Hot bar: Grilled fajita chicken, charred peppers, cilantro rice. Soup: Black bean tortilla.", "Main Dining Hall open 7:30 AM–2:30 PM. Dessert counter: cinnamon churro bites."],
+    ["Today's Cafeteria Menu: Baked Ziti & Garlic Focaccia", "Hot bar: Three-cheese baked ziti, roasted zucchini, Caesar salad. Soup: Minestrone.", "Main Dining Hall open 7:30 AM–2:30 PM. Deli special: caprese panini."],
+    ["Today's Cafeteria Menu: Crispy Fish Sandwich & Chowder", "Hot bar: Crispy cod fillet, herb fries, garden slaw. Soup: New England corn chowder.", "Main Dining Hall open 7:30 AM–2:30 PM. Coffee bar: seasonal spiced latte."]
+  ];
+
   window.APP_CONFIG = {
     appName: "Dummymail",
     institutionName: "Demo Organization",
@@ -524,6 +589,10 @@
     logoUrl: "",
     institutionLogoUrl: "",
     accentColor: "#3b8ef3",
+    dailyStartDate: "2026-12-06",
+    dailySenders: senders,
+    dailyTemplates,
+    dailyCafeteriaMenus,
     folders: [
       { id: "inbox", label: "Inbox", favorite: true },
       { id: "sent", label: "Sent", favorite: true },

@@ -34,6 +34,7 @@
     activeBottomView: "mail",
     searchQuery: "",
     selectedEmailId: null,
+    showDetailHeaders: false,
     selectionMode: false,
     selectedIds: new Set(),
     pendingLogoUrl: null,
@@ -101,6 +102,8 @@
     detailSender: document.getElementById("detail-sender"),
     detailTime: document.getElementById("detail-time"),
     detailRecipient: document.getElementById("detail-recipient"),
+    detailHeadersToggle: document.getElementById("detail-headers-toggle"),
+    detailHeadersCard: document.getElementById("detail-headers-card"),
     detailContent: document.getElementById("detail-content"),
     detailInvite: document.getElementById("detail-invite"),
     detailLinks: document.getElementById("detail-links"),
@@ -232,6 +235,212 @@
     return label;
   }
 
+  function parseYmd(ymd) {
+    const parts = String(ymd || "2026-12-06").split("-").map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return new Date(2026, 11, 6);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function formatRelativeDateMeta(dateObj, slotIndex) {
+    const diffDays = Math.round((todayMidnight.getTime() - dateObj.getTime()) / 86400000);
+    const todayTimes = ["11:28 AM", "10:14 AM", "9:22 AM", "8:35 AM"];
+    const yesterdayTimes = ["4:50 PM", "2:35 PM", "11:15 AM", "9:08 AM"];
+    if (diffDays <= 0) {
+      return { group: "Today", time: todayTimes[slotIndex % todayTimes.length] };
+    }
+    if (diffDays === 1) {
+      return { group: "Yesterday", time: yesterdayTimes[slotIndex % yesterdayTimes.length] };
+    }
+    if (diffDays <= 6) {
+      return {
+        group: "Last week",
+        time: dateObj.toLocaleDateString(undefined, { weekday: "short" })
+      };
+    }
+    return {
+      group: diffDays <= 14 ? "Two weeks ago" : "Older",
+      time: dateObj.toLocaleDateString(undefined, { month: "short", day: "numeric" })
+    };
+  }
+
+  function generateDailyIncomingEmails(tokens) {
+    const anchorDate = parseYmd(baseConfig.dailyStartDate || "2026-12-06");
+    if (todayMidnight.getTime() <= anchorDate.getTime()) return [];
+
+    const templates = Array.isArray(baseConfig.dailyTemplates) ? baseConfig.dailyTemplates : [];
+    const senders = Array.isArray(baseConfig.dailySenders) ? baseConfig.dailySenders : [];
+    if (templates.length === 0 || senders.length === 0) return [];
+
+    const dayBatches = [];
+    const cursor = addDays(anchorDate, 1);
+    let workdayCount = 0;
+
+    while (cursor.getTime() <= todayMidnight.getTime()) {
+      const dow = cursor.getDay();
+      if (dow !== 0 && dow !== 6) {
+        workdayCount += 1;
+        const dayBatch = [];
+        const perDay = workdayCount % 2 === 0 ? 4 : 3;
+        const dateKey = toDateKey(cursor);
+
+        for (let slot = 0; slot < perDay; slot++) {
+          const tplIdx = (workdayCount * 3 + slot) % templates.length;
+          const senderIdx = (workdayCount * 5 + slot * 2) % senders.length;
+          const [subject, preview, kind, tab, important] = templates[tplIdx];
+          const sender = senders[senderIdx];
+          const meta = formatRelativeDateMeta(cursor, slot);
+          const id = "daily-" + dateKey + "-" + slot;
+          const slug = subject.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const meetingDay = addWorkdays(cursor, 2 + (slot % 3));
+          const meetingWhen =
+            meetingDay.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) +
+            " • " +
+            (slot % 2 === 0 ? "10:00 AM - 10:45 AM" : "2:00 PM - 2:30 PM");
+
+          const invite =
+            kind === "meeting"
+              ? {
+                  type: "meeting",
+                  title: subject.replace(/^Invitation:\s*/i, ""),
+                  when: meetingWhen,
+                  location: "Virtual Team Meeting",
+                  organizer: sender.handle + "@" + tokens.domain,
+                  meetingUrl: "https://meet." + tokens.domain + "/" + slug
+                }
+              : null;
+
+          const links =
+            kind === "meeting" || kind === "general"
+              ? [
+                  {
+                    label: kind === "meeting" ? "View meeting agenda" : "Open shared document",
+                    url: "https://portal." + tokens.domain + "/docs/" + slug
+                  }
+                ]
+              : [];
+
+          let daySender = sender.name;
+          let dayOnBehalf = "";
+          let dayTo = tokens.userEmail;
+          let dayToFull = tokens.userEmail;
+          let dayCc = "";
+          if (slot === 0 && workdayCount % 2 === 1) {
+            daySender = sender.name + " via Team-all";
+            dayTo = "team-all@" + tokens.domain;
+            dayToFull = "team-all@" + tokens.domain + " (includes " + tokens.userEmail + ")";
+          } else if (slot === 1) {
+            dayOnBehalf = "Operations <operations@" + tokens.domain + ">";
+            dayTo = "me, Alex, Jordan +2";
+            dayToFull =
+              tokens.userEmail +
+              ", alex.rivera@" +
+              tokens.domain +
+              ", jordan.lee@" +
+              tokens.domain +
+              ", priya.patel@" +
+              tokens.domain +
+              ", morgan.chen@" +
+              tokens.domain;
+            dayCc = "leads@" + tokens.domain;
+          }
+
+          dayBatch.push({
+            id,
+            folder: "inbox",
+            tab: tab || "focused",
+            group: meta.group,
+            unread: true,
+            important: Boolean(important),
+            hasAttachment: kind === "meeting" || slot % 3 === 0,
+            avatarColor: sender.color,
+            sender: daySender,
+            senderEmail: sender.handle + "@" + tokens.domain,
+            onBehalfOf: dayOnBehalf,
+            to: dayTo,
+            toFull: dayToFull,
+            cc: dayCc,
+            time: meta.time,
+            subject,
+            preview,
+            body:
+              "Hi " +
+              tokens.userName +
+              ",\n\n" +
+              preview +
+              "\n\nLet me know if you need anything else.\n\nBest,\n" +
+              sender.name,
+            invite,
+            links
+          });
+        }
+
+        const menus = Array.isArray(baseConfig.dailyCafeteriaMenus) ? baseConfig.dailyCafeteriaMenus : [];
+        if (menus.length > 0) {
+          const [cafeSubject, cafePreview, cafeExtra] = menus[workdayCount % menus.length];
+          const cafeMeta = formatRelativeDateMeta(cursor, 3);
+          dayBatch.push({
+            id: "daily-" + dateKey + "-cafe",
+            folder: "inbox",
+            tab: "other",
+            group: cafeMeta.group,
+            unread: true,
+            important: false,
+            hasAttachment: false,
+            avatarColor: "#50a88f",
+            sender: "Cafeteria & Dining",
+            senderEmail: "cafeteria@" + tokens.domain,
+            onBehalfOf: "Campus Dining Services <dining@" + tokens.domain + ">",
+            to: "all-staff@" + tokens.domain,
+            toFull: "all-staff@" + tokens.domain + " (includes " + tokens.userEmail + ")",
+            cc: "",
+            time: cafeMeta.time === "8:35 AM" || cafeMeta.time === "9:08 AM" ? "8:15 AM" : cafeMeta.time,
+            subject: cafeSubject,
+            preview: cafePreview,
+            body:
+              "Good morning " +
+              tokens.userName +
+              ",\n\n" +
+              cafePreview +
+              "\n\n" +
+              cafeExtra +
+              "\n\nEnjoy your meal,\nCafeteria & Dining",
+            invite: null,
+            links: [{ label: "View full weekly menu", url: "https://portal." + tokens.domain + "/dining/menu" }]
+          });
+        }
+
+        dayBatches.push(dayBatch);
+      }
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    // Newest day first, newest slot within each day first
+    const generated = [];
+    for (let i = dayBatches.length - 1; i >= 0; i--) {
+      dayBatches[i].forEach((item) => generated.push(item));
+    }
+    return generated;
+  }
+
+  function ageBaselineGroup(group, time, daysSinceAnchor) {
+    if (daysSinceAnchor <= 0) return { group, time };
+    if (group === "Today") {
+      if (daysSinceAnchor === 1) return { group: "Yesterday", time };
+      if (daysSinceAnchor <= 6) return { group: "Last week", time: "Dec 6" };
+      return { group: "Older", time: "Dec 6" };
+    }
+    if (group === "Yesterday") {
+      if (daysSinceAnchor <= 6) return { group: "Last week", time: "Dec 5" };
+      return { group: "Older", time: "Dec 5" };
+    }
+    if (group === "Last week" && daysSinceAnchor > 6) {
+      return { group: "Older", time };
+    }
+    return { group, time };
+  }
+
   function applyPlaceholders(value, tokens) {
     return String(value || "")
       .replace(/\{domain\}/g, tokens.domain)
@@ -247,8 +456,17 @@
     const accountEmail = customOverrides.accountEmail || baseConfig.accountEmail || "user@example.com";
     const domain = getEmailDomain(accountEmail);
     const tokens = { domain, userEmail: accountEmail, userName: accountName };
+    const anchorDate = parseYmd(baseConfig.dailyStartDate || "2026-12-06");
+    const daysSinceAnchor = Math.round((todayMidnight.getTime() - anchorDate.getTime()) / 86400000);
+    const dailyEmails = generateDailyIncomingEmails(tokens);
     const rawEmails = Array.isArray(baseConfig.emails) ? baseConfig.emails : [];
-    const emails = rawEmails.map((email) => {
+    const combinedRaw = dailyEmails.concat(rawEmails);
+
+    const emails = combinedRaw.map((email) => {
+      const isDaily = String(email.id || "").startsWith("daily-");
+      const aged = isDaily
+        ? { group: email.group, time: email.time }
+        : ageBaselineGroup(email.group, email.time, daysSinceAnchor);
       const unread = Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
         ? readStateOverrides[email.id]
         : Boolean(email.unread);
@@ -279,13 +497,18 @@
         : [];
       return {
         ...email,
+        group: aged.group,
+        time: aged.time,
         folder,
         tab,
         flagged,
         unread,
         sender: applyPlaceholders(email.sender, tokens),
         senderEmail: applyPlaceholders(email.senderEmail, tokens),
+        onBehalfOf: applyPlaceholders(email.onBehalfOf || "", tokens),
         to: applyPlaceholders(email.to || accountEmail, tokens),
+        toFull: applyPlaceholders(email.toFull || email.to || accountEmail, tokens),
+        cc: applyPlaceholders(email.cc || "", tokens),
         subject: applyPlaceholders(email.subject, tokens),
         preview: applyPlaceholders(email.preview, tokens),
         body: applyPlaceholders(email.body, tokens),
@@ -723,6 +946,7 @@
           }
           readStateOverrides[email.id] = false;
           state.selectedEmailId = email.id;
+          state.showDetailHeaders = false;
           render();
         });
 
@@ -793,16 +1017,50 @@
     els.detailSubject.textContent = email.subject || "(No subject)";
     els.detailAvatar.style.background = email.avatarColor || "#4fb3c8";
     els.detailAvatar.textContent = getInitials(email.sender || email.senderEmail);
-    els.detailSender.textContent = email.sender || email.senderEmail || "Unknown";
+    els.detailSender.textContent = email.onBehalfOf
+      ? (email.sender || "Sender") + " on behalf of " + email.onBehalfOf.replace(/\s*<[^>]+>/, "")
+      : email.sender || email.senderEmail || "Unknown";
     els.detailTime.textContent = email.time || "";
+
+    const shortTo = email.to === cfg.accountEmail ? "me" : email.to || "me";
     els.detailRecipient.textContent =
-      (email.senderEmail ? email.senderEmail + " -> " : "") +
-      "To: " +
-      (email.to || cfg.accountEmail);
+      "To: " + shortTo + (email.cc ? " • Cc: " + email.cc : "");
+    els.detailHeadersToggle.textContent = state.showDetailHeaders ? "Hide ▴" : "Details ▾";
+    renderDetailHeadersCard(email, cfg);
     els.detailContent.textContent = email.body || "";
 
     renderDetailInvite(email);
     renderDetailLinks(email);
+  }
+
+  function renderDetailHeadersCard(email, cfg) {
+    els.detailHeadersCard.innerHTML = "";
+    if (!state.showDetailHeaders) {
+      els.detailHeadersCard.classList.add("hidden");
+      return;
+    }
+    els.detailHeadersCard.classList.remove("hidden");
+    const rows = [
+      ["From", (email.sender || "") + (email.senderEmail ? " <" + email.senderEmail + ">" : "")],
+      email.onBehalfOf ? ["On behalf of", email.onBehalfOf] : null,
+      ["To", email.toFull || email.to || cfg.accountEmail],
+      email.cc ? ["Cc", email.cc] : null,
+      ["Date", (email.group ? email.group + ", " : "") + (email.time || "")]
+    ].filter(Boolean);
+
+    rows.forEach(([key, val]) => {
+      const row = document.createElement("div");
+      row.className = "header-detail-row";
+      const k = document.createElement("span");
+      k.className = "header-detail-key";
+      k.textContent = key;
+      const v = document.createElement("span");
+      v.className = "header-detail-val";
+      v.textContent = val;
+      row.appendChild(k);
+      row.appendChild(v);
+      els.detailHeadersCard.appendChild(row);
+    });
   }
 
   function renderDetailInvite(email) {
@@ -1180,6 +1438,12 @@
       institutionLogoUrl:
         state.pendingInstLogoUrl !== null ? state.pendingInstLogoUrl : cfg.institutionLogoUrl,
       accentColor: cfg.accentColor,
+      dailyStartDate: baseConfig.dailyStartDate || "2026-12-06",
+      dailySenders: Array.isArray(baseConfig.dailySenders) ? baseConfig.dailySenders : [],
+      dailyTemplates: Array.isArray(baseConfig.dailyTemplates) ? baseConfig.dailyTemplates : [],
+      dailyCafeteriaMenus: Array.isArray(baseConfig.dailyCafeteriaMenus)
+        ? baseConfig.dailyCafeteriaMenus
+        : [],
       folders: cfg.folders,
       emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : [],
       calendarEvents: Array.isArray(baseConfig.calendarEvents) ? baseConfig.calendarEvents : []
@@ -1275,6 +1539,12 @@
 
   els.detailBackBtn.addEventListener("click", () => {
     state.selectedEmailId = null;
+    state.showDetailHeaders = false;
+    render();
+  });
+
+  els.detailHeadersToggle.addEventListener("click", () => {
+    state.showDetailHeaders = !state.showDetailHeaders;
     render();
   });
 

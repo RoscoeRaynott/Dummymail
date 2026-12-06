@@ -793,6 +793,54 @@ body {
   word-break: break-word;
 }
 
+.recipient-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.detail-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.detail-headers-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.header-detail-row {
+  display: flex;
+  gap: 8px;
+  line-height: 1.4;
+}
+
+.header-detail-key {
+  color: var(--muted);
+  min-width: 78px;
+  flex-shrink: 0;
+}
+
+.header-detail-val {
+  color: var(--text);
+  word-break: break-word;
+}
+
 .detail-content {
   font-size: 15px;
   line-height: 1.55;
