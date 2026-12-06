@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f6cbd" id="theme-color-meta" />
+  <title>Dummymail</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar" id="top-bar">
+      <button class="icon-btn" id="menu-btn" aria-label="Open folders">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+        </svg>
+      </button>
+
+      <div class="header-title-wrap">
+        <span class="header-logo" id="header-logo"></span>
+        <div class="header-text">
+          <h1 class="header-title" id="header-folder-title">Inbox</h1>
+          <span class="header-subtitle" id="header-app-name">Dummymail</span>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="search-toggle-btn" aria-label="Search messages">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+        </svg>
+      </button>
+
+      <button class="avatar-btn" id="account-btn" aria-label="Customize app">
+        <span id="account-avatar-text">DU</span>
+      </button>
+    </header>
+
+    <!-- Search Bar (collapsible) -->
+    <div class="search-bar hidden" id="search-bar">
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search in folder..."
+        aria-label="Search in folder"
+      />
+      <button class="text-btn" id="search-clear-btn" type="button">Cancel</button>
+    </div>
+
+    <!-- Filter Strip -->
+    <div class="filter-strip" id="filter-strip">
+      <div class="filter-tabs" role="tablist" aria-label="Inbox filter">
+        <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All</button>
+        <button class="filter-pill" data-filter="unread" role="tab" aria-selected="false">Unread</button>
+      </div>
+      <span class="account-badge" id="account-email-badge">user@example.com</span>
+    </div>
+
+    <!-- Main Folder / Email List View -->
+    <main class="main-content" id="list-view">
+      <ul class="email-list" id="email-list"></ul>
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon" id="empty-icon"></div>
+        <h2 class="empty-title" id="empty-title">Nothing in Inbox</h2>
+        <p class="empty-desc" id="empty-desc">
+          Messages you add later will appear here.
+        </p>
+      </div>
+    </main>
+
+    <!-- Email Detail View -->
+    <section class="detail-view hidden" id="detail-view" aria-label="Message details">
+      <div class="detail-toolbar">
+        <button class="icon-btn" id="detail-back-btn" aria-label="Back to list">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+          </svg>
+        </button>
+        <div class="detail-actions">
+          <button class="icon-btn" id="detail-unread-btn" aria-label="Toggle unread">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="detail-body">
+        <h2 class="detail-subject" id="detail-subject"></h2>
+        <div class="detail-meta">
+          <div class="sender-avatar" id="detail-avatar"></div>
+          <div class="sender-info">
+            <div class="sender-row">
+              <strong id="detail-sender"></strong>
+              <span class="detail-time" id="detail-time"></span>
+            </div>
+            <div class="recipient-line" id="detail-recipient"></div>
+          </div>
+        </div>
+        <div class="detail-content" id="detail-content"></div>
+      </div>
+    </section>
+
+    <!-- Floating Compose Button -->
+    <button class="fab" id="compose-btn" aria-label="New message">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="bottom-nav-item active" id="nav-mail-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
+        </svg>
+        <span>Mail</span>
+      </button>
+      <button class="bottom-nav-item" id="nav-folders-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+        </svg>
+        <span>Folders</span>
+      </button>
+      <button class="bottom-nav-item" id="nav-customize-btn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.4.31.61.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" />
+        </svg>
+        <span>Customize</span>
+      </button>
+    </nav>
+
+    <!-- Slide-out Folder Drawer -->
+    <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+    <aside class="drawer" id="drawer" aria-label="Folders and account">
+      <div class="drawer-header">
+        <div class="drawer-brand">
+          <span class="drawer-logo" id="drawer-logo"></span>
+          <div>
+            <div class="drawer-app-name" id="drawer-app-name">Dummymail</div>
+            <div class="drawer-email" id="drawer-email">user@example.com</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-section-label">Folders</div>
+      <ul class="folder-list" id="folder-list"></ul>
+
+      <div class="drawer-footer">
+        <button class="drawer-action-btn" id="drawer-customize-btn" type="button">
+          Customize App Name, Logo &amp; Email
+        </button>
+      </div>
+    </aside>
+
+    <!-- Customize Modal -->
+    <div class="modal-backdrop hidden" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="customize-title">Customize App</h2>
+          <button class="icon-btn" id="customize-close-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="customize-form" class="modal-form">
+          <label class="field">
+            <span>App Name</span>
+            <input type="text" id="input-app-name" maxlength="40" required />
+          </label>
+
+          <label class="field">
+            <span>Account Name</span>
+            <input type="text" id="input-account-name" maxlength="50" required />
+          </label>
+
+          <label class="field">
+            <span>Display Email Address</span>
+            <input type="email" id="input-account-email" maxlength="80" required />
+          </label>
+
+          <label class="field">
+            <span>Upload Custom Logo (PNG, JPG, SVG)</span>
+            <input type="file" id="input-logo-file" accept="image/*" />
+          </label>
+
+          <div class="logo-preview-row">
+            <span class="logo-preview-box" id="modal-logo-preview"></span>
+            <button type="button" class="text-btn" id="clear-logo-btn">Use Default Icon</button>
+          </div>
+
+          <p class="modal-hint">
+            Tip: Changes here update your current browser view immediately. To make them live for everyone on your link, update <code>config.js</code> in your repository.
+          </p>
+
+          <div class="modal-actions">
+            <button type="button" class="secondary-btn" id="reset-config-btn">Reset</button>
+            <button type="button" class="secondary-btn" id="copy-config-btn">Copy config.js</button>
+            <button type="submit" class="primary-btn">Apply</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Mock Compose Modal -->
+    <div class="modal-backdrop hidden" id="compose-modal" role="dialog" aria-modal="true" aria-labelledby="compose-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="compose-title">New Message</h2>
+          <button class="icon-btn" id="compose-close-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-form">
+          <label class="field">
+            <span>From</span>
+            <input type="text" id="compose-from" readonly />
+          </label>
+          <label class="field">
+            <span>To</span>
+            <input type="email" placeholder="recipient@example.com" />
+          </label>
+          <label class="field">
+            <span>Subject</span>
+            <input type="text" placeholder="Subject" />
+          </label>
+          <label class="field">
+            <span>Message</span>
+            <textarea rows="4" placeholder="Write a message..."></textarea>
+          </label>
+          <p class="modal-hint">Static mockup mode: sending and receiving are disabled.</p>
+          <div class="modal-actions">
+            <button type="button" class="primary-btn" id="compose-dismiss-btn">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
