@@ -2,38 +2,55 @@
   const STORAGE_KEY = "dummymail_custom_overrides_v1";
   const DEFAULT_ICON_SVG =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>';
+  const DEFAULT_ORG_SVG =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8v2h20V8L12 3zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z"/></svg>';
+  const PAPERCLIP_SVG =
+    '<svg class="flag-attach" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z"/></svg>';
+
+  const FOLDER_ICONS = {
+    inbox: '<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5v-3h3.56c.69 1.19 1.97 2 3.44 2s2.75-.81 3.44-2H19v3zm0-5h-4.99c0 1.1-.9 2-2 2s-2-.9-2-2H5V5h14v9z"/></svg>',
+    sent: '<svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
+    drafts: '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+    archive: '<svg viewBox="0 0 24 24"><path d="M20.54 5.23 19.15 3.55C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM6.24 5h11.52l.81.97H5.44l.8-.97zM5 19V8h14v11H5zm8.45-9h-2.9v3H8l4 4 4-4h-2.55v-3z"/></svg>',
+    deleted: '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+    history: '<svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>',
+    junk: '<svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10zm-8-1c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-1-5h2V9h-2v3z"/></svg>'
+  };
 
   const baseConfig = window.APP_CONFIG || {};
   let customOverrides = loadOverrides();
   const readStateOverrides = {};
   let state = {
     activeFolder: "inbox",
-    filter: "all",
+    activeTab: "focused",
+    unreadOnly: false,
+    activeBottomView: "mail",
     searchQuery: "",
     selectedEmailId: null,
-    pendingLogoUrl: null
+    pendingLogoUrl: null,
+    pendingInstLogoUrl: null
   };
 
   const els = {
-    themeMeta: document.getElementById("theme-color-meta"),
     headerFolderTitle: document.getElementById("header-folder-title"),
-    headerAppName: document.getElementById("header-app-name"),
     headerLogo: document.getElementById("header-logo"),
-    accountBtn: document.getElementById("account-btn"),
-    accountAvatarText: document.getElementById("account-avatar-text"),
-    accountEmailBadge: document.getElementById("account-email-badge"),
+    notifBtn: document.getElementById("notif-btn"),
     searchBar: document.getElementById("search-bar"),
     searchInput: document.getElementById("search-input"),
     searchToggleBtn: document.getElementById("search-toggle-btn"),
     searchClearBtn: document.getElementById("search-clear-btn"),
     filterStrip: document.getElementById("filter-strip"),
-    filterPills: Array.from(document.querySelectorAll(".filter-pill")),
+    inboxTabsWrap: document.getElementById("inbox-tabs"),
+    segTabs: Array.from(document.querySelectorAll(".seg-tab")),
+    filterToggleBtn: document.getElementById("filter-toggle-btn"),
     listView: document.getElementById("list-view"),
-    emailList: document.getElementById("email-list"),
+    emailGroups: document.getElementById("email-groups"),
     emptyState: document.getElementById("empty-state"),
     emptyIcon: document.getElementById("empty-icon"),
     emptyTitle: document.getElementById("empty-title"),
     emptyDesc: document.getElementById("empty-desc"),
+    calendarView: document.getElementById("calendar-view"),
+    calAccountLabel: document.getElementById("cal-account-label"),
     detailView: document.getElementById("detail-view"),
     detailBackBtn: document.getElementById("detail-back-btn"),
     detailUnreadBtn: document.getElementById("detail-unread-btn"),
@@ -45,24 +62,35 @@
     detailContent: document.getElementById("detail-content"),
     drawer: document.getElementById("drawer"),
     drawerBackdrop: document.getElementById("drawer-backdrop"),
-    drawerLogo: document.getElementById("drawer-logo"),
+    railAvatarText: document.getElementById("rail-avatar-text"),
+    railLogoWrap: document.getElementById("rail-logo-wrap"),
+    railUserBtn: document.getElementById("rail-user-btn"),
+    railLogoBtn: document.getElementById("rail-logo-btn"),
+    railAddBtn: document.getElementById("rail-add-btn"),
+    railHomeBtn: document.getElementById("rail-home-btn"),
     drawerAppName: document.getElementById("drawer-app-name"),
     drawerEmail: document.getElementById("drawer-email"),
+    drawerEditBtn: document.getElementById("drawer-edit-btn"),
+    favoritesList: document.getElementById("favorites-list"),
     folderList: document.getElementById("folder-list"),
     menuBtn: document.getElementById("menu-btn"),
     navMailBtn: document.getElementById("nav-mail-btn"),
-    navFoldersBtn: document.getElementById("nav-folders-btn"),
+    navCalendarBtn: document.getElementById("nav-calendar-btn"),
     navCustomizeBtn: document.getElementById("nav-customize-btn"),
     drawerCustomizeBtn: document.getElementById("drawer-customize-btn"),
     customizeModal: document.getElementById("customize-modal"),
     customizeCloseBtn: document.getElementById("customize-close-btn"),
     customizeForm: document.getElementById("customize-form"),
     inputAppName: document.getElementById("input-app-name"),
+    inputInstitutionName: document.getElementById("input-institution-name"),
     inputAccountName: document.getElementById("input-account-name"),
     inputAccountEmail: document.getElementById("input-account-email"),
     inputLogoFile: document.getElementById("input-logo-file"),
     modalLogoPreview: document.getElementById("modal-logo-preview"),
     clearLogoBtn: document.getElementById("clear-logo-btn"),
+    inputInstLogoFile: document.getElementById("input-inst-logo-file"),
+    modalInstLogoPreview: document.getElementById("modal-inst-logo-preview"),
+    clearInstLogoBtn: document.getElementById("clear-inst-logo-btn"),
     resetConfigBtn: document.getElementById("reset-config-btn"),
     copyConfigBtn: document.getElementById("copy-config-btn"),
     composeBtn: document.getElementById("compose-btn"),
@@ -108,20 +136,17 @@
 
   function getEffectiveConfig() {
     const appName = customOverrides.appName || baseConfig.appName || "Dummymail";
+    const institutionName =
+      customOverrides.institutionName || baseConfig.institutionName || "Demo Organization";
     const accountName = customOverrides.accountName || baseConfig.accountName || "Demo User";
     const accountEmail = customOverrides.accountEmail || baseConfig.accountEmail || "user@example.com";
     const domain = getEmailDomain(accountEmail);
-    const tokens = {
-      domain,
-      userEmail: accountEmail,
-      userName: accountName
-    };
+    const tokens = { domain, userEmail: accountEmail, userName: accountName };
     const rawEmails = Array.isArray(baseConfig.emails) ? baseConfig.emails : [];
     const emails = rawEmails.map((email) => {
-      const unread =
-        Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
-          ? readStateOverrides[email.id]
-          : Boolean(email.unread);
+      const unread = Object.prototype.hasOwnProperty.call(readStateOverrides, email.id)
+        ? readStateOverrides[email.id]
+        : Boolean(email.unread);
       return {
         ...email,
         unread,
@@ -136,14 +161,16 @@
 
     return {
       appName,
+      institutionName,
       accountName,
       accountEmail,
       domain,
-      logoUrl:
-        customOverrides.logoUrl !== undefined
-          ? customOverrides.logoUrl
-          : baseConfig.logoUrl || "",
-      accentColor: baseConfig.accentColor || "#0f6cbd",
+      logoUrl: customOverrides.logoUrl !== undefined ? customOverrides.logoUrl : baseConfig.logoUrl || "",
+      institutionLogoUrl:
+        customOverrides.institutionLogoUrl !== undefined
+          ? customOverrides.institutionLogoUrl
+          : baseConfig.institutionLogoUrl || "",
+      accentColor: baseConfig.accentColor || "#3b8ef3",
       folders: Array.isArray(baseConfig.folders) ? baseConfig.folders : [],
       emails
     };
@@ -151,14 +178,16 @@
 
   function getInitials(name) {
     const parts = String(name || "U").trim().split(/\s+/);
-    return parts
-      .slice(0, 2)
-      .map((part) => part[0] || "")
-      .join("")
-      .toUpperCase() || "U";
+    return (
+      parts
+        .slice(0, 2)
+        .map((part) => part[0] || "")
+        .join("")
+        .toUpperCase() || "U"
+    );
   }
 
-  function renderLogoInto(container, logoUrl, altText) {
+  function renderLogoInto(container, logoUrl, altText, fallbackSvg = DEFAULT_ICON_SVG) {
     container.innerHTML = "";
     if (logoUrl) {
       const img = document.createElement("img");
@@ -166,7 +195,7 @@
       img.alt = altText;
       container.appendChild(img);
     } else {
-      container.innerHTML = DEFAULT_ICON_SVG;
+      container.innerHTML = fallbackSvg;
     }
   }
 
@@ -178,9 +207,10 @@
     const query = state.searchQuery.trim().toLowerCase();
     return cfg.emails.filter((email) => {
       if ((email.folder || "inbox") !== state.activeFolder) return false;
-      if (state.filter === "unread" && !email.unread) return false;
+      if (state.activeFolder === "inbox" && (email.tab || "focused") !== state.activeTab) return false;
+      if (state.unreadOnly && !email.unread) return false;
       if (!query) return true;
-      return [email.sender, email.senderEmail, email.subject, email.body]
+      return [email.sender, email.senderEmail, email.to, email.subject, email.body]
         .filter(Boolean)
         .some((val) => String(val).toLowerCase().includes(query));
     });
@@ -189,53 +219,84 @@
   function renderBranding(cfg) {
     document.title = cfg.appName;
     document.documentElement.style.setProperty("--accent", cfg.accentColor);
-    if (els.themeMeta) els.themeMeta.setAttribute("content", cfg.accentColor);
 
     const folderObj = getActiveFolderObj(cfg);
-    els.headerFolderTitle.textContent = folderObj.label;
-    els.headerAppName.textContent = cfg.appName;
-    els.drawerAppName.textContent = cfg.appName;
+    els.headerFolderTitle.textContent =
+      state.activeBottomView === "calendar" ? "Calendar" : folderObj.label;
+    els.drawerAppName.textContent = cfg.institutionName || cfg.appName;
     els.drawerEmail.textContent = cfg.accountEmail;
-    els.accountEmailBadge.textContent = cfg.accountEmail;
-    els.accountAvatarText.textContent = getInitials(cfg.accountName);
+    els.calAccountLabel.textContent = cfg.accountEmail;
     els.composeFrom.value = cfg.accountEmail;
 
-    renderLogoInto(els.headerLogo, cfg.logoUrl, cfg.appName + " logo");
-    renderLogoInto(els.drawerLogo, cfg.logoUrl, cfg.appName + " logo");
+    if (cfg.logoUrl) {
+      renderLogoInto(els.railUserBtn, cfg.logoUrl, cfg.appName + " logo");
+    } else {
+      els.railUserBtn.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = getInitials(cfg.accountName);
+      els.railUserBtn.appendChild(span);
+    }
+
+    const activeHeaderLogo = cfg.institutionLogoUrl || cfg.logoUrl;
+    renderLogoInto(els.headerLogo, activeHeaderLogo, cfg.institutionName + " logo", DEFAULT_ORG_SVG);
+    renderLogoInto(els.railLogoWrap, cfg.institutionLogoUrl, cfg.institutionName + " logo", DEFAULT_ORG_SVG);
     els.emptyIcon.innerHTML = DEFAULT_ICON_SVG;
   }
 
+  function createFolderRow(folder, cfg) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "folder-btn" + (folder.id === state.activeFolder ? " active" : "");
+
+    const left = document.createElement("span");
+    left.className = "folder-btn-left";
+    left.innerHTML = FOLDER_ICONS[folder.id] || FOLDER_ICONS.history;
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = folder.label;
+    left.appendChild(labelSpan);
+
+    btn.appendChild(left);
+
+    const unreadCount = cfg.emails.filter(
+      (m) => (m.folder || "inbox") === folder.id && m.unread
+    ).length;
+    const totalCount = cfg.emails.filter((m) => (m.folder || "inbox") === folder.id).length;
+    const count = unreadCount > 0 ? unreadCount : folder.id === "drafts" ? totalCount : 0;
+
+    if (count > 0) {
+      const badge = document.createElement("span");
+      badge.className = "folder-count-badge" + (folder.id === "inbox" ? " primary" : "");
+      badge.textContent = String(count);
+      btn.appendChild(badge);
+    }
+
+    btn.addEventListener("click", () => {
+      state.activeFolder = folder.id;
+      state.activeBottomView = "mail";
+      state.selectedEmailId = null;
+      closeDrawer();
+      render();
+    });
+
+    li.appendChild(btn);
+    return li;
+  }
+
   function renderFolders(cfg) {
+    els.favoritesList.innerHTML = "";
     els.folderList.innerHTML = "";
     cfg.folders.forEach((folder) => {
-      const li = document.createElement("li");
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "folder-btn" + (folder.id === state.activeFolder ? " active" : "");
-
-      const count = cfg.emails.filter((m) => (m.folder || "inbox") === folder.id).length;
-      const labelSpan = document.createElement("span");
-      labelSpan.textContent = folder.label;
-      const countSpan = document.createElement("span");
-      countSpan.className = "folder-count";
-      countSpan.textContent = count > 0 ? String(count) : "";
-
-      btn.appendChild(labelSpan);
-      btn.appendChild(countSpan);
-      btn.addEventListener("click", () => {
-        state.activeFolder = folder.id;
-        state.selectedEmailId = null;
-        closeDrawer();
-        render();
-      });
-      li.appendChild(btn);
-      els.folderList.appendChild(li);
+      if (folder.favorite) {
+        els.favoritesList.appendChild(createFolderRow(folder, cfg));
+      }
+      els.folderList.appendChild(createFolderRow(folder, cfg));
     });
   }
 
   function renderEmailList(cfg) {
     const emails = getVisibleEmails(cfg);
-    els.emailList.innerHTML = "";
+    els.emailGroups.innerHTML = "";
 
     if (emails.length === 0) {
       const folderObj = getActiveFolderObj(cfg);
@@ -245,77 +306,135 @@
         : "Nothing in " + folderObj.label;
       els.emptyDesc.textContent = state.searchQuery
         ? "Try another search term."
-        : "Messages you add later will appear here.";
+        : "Messages in this view will appear here.";
       return;
     }
 
     els.emptyState.classList.add("hidden");
+    const grouped = {};
     emails.forEach((email) => {
-      const li = document.createElement("li");
-      li.className = "email-item" + (email.unread ? " unread" : "");
+      const key = email.group || "Recent";
+      if (!grouped[key]) grouped[key] = [];
+      grouped[key].push(email);
+    });
 
-      const isOutgoing = state.activeFolder === "sent" || state.activeFolder === "drafts";
-      const displayPeer = isOutgoing ? "To: " + (email.to || "Unknown") : email.sender || email.senderEmail || "Unknown";
+    Object.keys(grouped).forEach((groupName) => {
+      const header = document.createElement("div");
+      header.className = "section-header";
+      header.textContent = groupName;
+      els.emailGroups.appendChild(header);
 
-      const avatar = document.createElement("div");
-      avatar.className = "sender-avatar";
-      avatar.textContent = getInitials(isOutgoing ? email.to : email.sender || email.senderEmail);
+      const ul = document.createElement("ul");
+      ul.className = "email-list";
 
-      const body = document.createElement("div");
-      body.className = "email-item-body";
+      grouped[groupName].forEach((email) => {
+        const li = document.createElement("li");
+        li.className = "email-item" + (email.unread ? " unread" : "");
 
-      const top = document.createElement("div");
-      top.className = "email-row-top";
+        const isOutgoing = state.activeFolder === "sent" || state.activeFolder === "drafts";
+        const displayPeer = isOutgoing ? "To: " + (email.to || "Unknown") : email.sender || email.senderEmail || "Unknown";
 
-      const sender = document.createElement("span");
-      sender.className = "email-sender";
-      sender.textContent = displayPeer;
+        const avatar = document.createElement("div");
+        avatar.className = "sender-avatar";
+        avatar.style.background = email.avatarColor || "#4fb3c8";
+        avatar.textContent = getInitials(isOutgoing ? email.to : email.sender || email.senderEmail);
 
-      const time = document.createElement("span");
-      time.className = "email-time";
-      time.textContent = email.time || "";
+        const body = document.createElement("div");
+        body.className = "email-item-body";
 
-      top.appendChild(sender);
-      top.appendChild(time);
+        const top = document.createElement("div");
+        top.className = "email-row-top";
 
-      const subject = document.createElement("div");
-      subject.className = "email-subject";
-      subject.textContent = email.subject || "(No subject)";
+        const sender = document.createElement("span");
+        sender.className = "email-sender";
+        sender.textContent = displayPeer;
 
-      const preview = document.createElement("div");
-      preview.className = "email-preview";
-      preview.textContent = email.preview || email.body || "";
+        const time = document.createElement("span");
+        time.className = "email-time";
+        time.textContent = email.time || "";
 
-      body.appendChild(top);
-      body.appendChild(subject);
-      body.appendChild(preview);
+        top.appendChild(sender);
+        top.appendChild(time);
 
-      li.appendChild(avatar);
-      li.appendChild(body);
-      li.addEventListener("click", () => {
-        readStateOverrides[email.id] = false;
-        state.selectedEmailId = email.id;
-        render();
+        const mid = document.createElement("div");
+        mid.className = "email-row-mid";
+
+        const subject = document.createElement("div");
+        subject.className = "email-subject";
+        subject.textContent = email.subject || "(No subject)";
+        mid.appendChild(subject);
+
+        if (email.important || email.hasAttachment) {
+          const flags = document.createElement("span");
+          flags.className = "email-flags";
+          if (email.important) {
+            const imp = document.createElement("span");
+            imp.className = "flag-important";
+            imp.textContent = "!";
+            flags.appendChild(imp);
+          }
+          if (email.hasAttachment) {
+            flags.insertAdjacentHTML("beforeend", PAPERCLIP_SVG);
+          }
+          mid.appendChild(flags);
+        }
+
+        const preview = document.createElement("div");
+        preview.className = "email-preview";
+        preview.textContent = email.preview || email.body || "";
+
+        body.appendChild(top);
+        body.appendChild(mid);
+        body.appendChild(preview);
+
+        li.appendChild(avatar);
+        li.appendChild(body);
+        li.addEventListener("click", () => {
+          readStateOverrides[email.id] = false;
+          state.selectedEmailId = email.id;
+          render();
+        });
+
+        ul.appendChild(li);
       });
 
-      els.emailList.appendChild(li);
+      els.emailGroups.appendChild(ul);
     });
   }
 
-  function renderDetail(cfg) {
+  function renderViews(cfg) {
+    const isCalendar = state.activeBottomView === "calendar";
+    els.navMailBtn.classList.toggle("active", !isCalendar);
+    els.navCalendarBtn.classList.toggle("active", isCalendar);
+
+    if (isCalendar) {
+      els.detailView.classList.add("hidden");
+      els.listView.classList.add("hidden");
+      els.filterStrip.classList.add("hidden");
+      els.calendarView.classList.remove("hidden");
+      els.composeBtn.classList.add("hidden");
+      return;
+    }
+
+    els.calendarView.classList.add("hidden");
     const email = cfg.emails.find((m) => m.id === state.selectedEmailId);
+
     if (!email) {
       els.detailView.classList.add("hidden");
       els.listView.classList.remove("hidden");
       els.filterStrip.classList.remove("hidden");
+      els.inboxTabsWrap.classList.toggle("hidden", state.activeFolder !== "inbox");
+      els.composeBtn.classList.remove("hidden");
       return;
     }
 
     els.listView.classList.add("hidden");
     els.filterStrip.classList.add("hidden");
+    els.composeBtn.classList.add("hidden");
     els.detailView.classList.remove("hidden");
 
     els.detailSubject.textContent = email.subject || "(No subject)";
+    els.detailAvatar.style.background = email.avatarColor || "#4fb3c8";
     els.detailAvatar.textContent = getInitials(email.sender || email.senderEmail);
     els.detailSender.textContent = email.sender || email.senderEmail || "Unknown";
     els.detailTime.textContent = email.time || "";
@@ -331,7 +450,7 @@
     renderBranding(cfg);
     renderFolders(cfg);
     renderEmailList(cfg);
-    renderDetail(cfg);
+    renderViews(cfg);
   }
 
   function openDrawer() {
@@ -347,11 +466,15 @@
   function openCustomizeModal() {
     const cfg = getEffectiveConfig();
     els.inputAppName.value = cfg.appName;
+    els.inputInstitutionName.value = cfg.institutionName;
     els.inputAccountName.value = cfg.accountName;
     els.inputAccountEmail.value = cfg.accountEmail;
     els.inputLogoFile.value = "";
+    els.inputInstLogoFile.value = "";
     state.pendingLogoUrl = cfg.logoUrl;
-    renderLogoInto(els.modalLogoPreview, state.pendingLogoUrl, "Logo preview");
+    state.pendingInstLogoUrl = cfg.institutionLogoUrl;
+    renderLogoInto(els.modalLogoPreview, state.pendingLogoUrl, "App logo preview");
+    renderLogoInto(els.modalInstLogoPreview, state.pendingInstLogoUrl, "Institution logo preview", DEFAULT_ORG_SVG);
     els.customizeModal.classList.remove("hidden");
   }
 
@@ -372,9 +495,12 @@
     const cfg = getEffectiveConfig();
     const exported = {
       appName: els.inputAppName.value.trim() || cfg.appName,
+      institutionName: els.inputInstitutionName.value.trim() || cfg.institutionName,
       accountName: els.inputAccountName.value.trim() || cfg.accountName,
       accountEmail: els.inputAccountEmail.value.trim() || cfg.accountEmail,
       logoUrl: state.pendingLogoUrl !== null ? state.pendingLogoUrl : cfg.logoUrl,
+      institutionLogoUrl:
+        state.pendingInstLogoUrl !== null ? state.pendingInstLogoUrl : cfg.institutionLogoUrl,
       accentColor: cfg.accentColor,
       folders: cfg.folders,
       emails: Array.isArray(baseConfig.emails) ? baseConfig.emails : []
@@ -382,19 +508,51 @@
     return "window.APP_CONFIG = " + JSON.stringify(exported, null, 2) + ";\n";
   }
 
-  // Event bindings
   els.menuBtn.addEventListener("click", openDrawer);
-  els.navFoldersBtn.addEventListener("click", openDrawer);
   els.drawerBackdrop.addEventListener("click", closeDrawer);
 
+  els.notifBtn.addEventListener("click", () => {
+    showToast("No new notifications");
+  });
+
   els.navMailBtn.addEventListener("click", () => {
+    state.activeBottomView = "mail";
     state.selectedEmailId = null;
     closeDrawer();
     render();
   });
 
-  els.accountBtn.addEventListener("click", openCustomizeModal);
+  els.navCalendarBtn.addEventListener("click", () => {
+    state.activeBottomView = "calendar";
+    state.selectedEmailId = null;
+    closeDrawer();
+    render();
+  });
+
   els.navCustomizeBtn.addEventListener("click", openCustomizeModal);
+  els.railUserBtn.addEventListener("click", () => {
+    closeDrawer();
+    openCustomizeModal();
+  });
+  els.railLogoBtn.addEventListener("click", () => {
+    closeDrawer();
+    openCustomizeModal();
+  });
+  els.railAddBtn.addEventListener("click", () => {
+    closeDrawer();
+    openCustomizeModal();
+  });
+  els.railHomeBtn.addEventListener("click", () => {
+    state.activeFolder = "inbox";
+    state.activeBottomView = "mail";
+    state.selectedEmailId = null;
+    closeDrawer();
+    render();
+  });
+  els.drawerEditBtn.addEventListener("click", () => {
+    closeDrawer();
+    openCustomizeModal();
+  });
   els.drawerCustomizeBtn.addEventListener("click", () => {
     closeDrawer();
     openCustomizeModal();
@@ -420,16 +578,24 @@
     render();
   });
 
-  els.filterPills.forEach((pill) => {
-    pill.addEventListener("click", () => {
-      state.filter = pill.dataset.filter;
-      els.filterPills.forEach((p) => {
-        const active = p === pill;
-        p.classList.toggle("active", active);
-        p.setAttribute("aria-selected", String(active));
+  els.segTabs.forEach((tabBtn) => {
+    tabBtn.addEventListener("click", () => {
+      state.activeTab = tabBtn.dataset.tab;
+      els.segTabs.forEach((b) => {
+        const active = b === tabBtn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
       });
       render();
     });
+  });
+
+  els.filterToggleBtn.addEventListener("click", () => {
+    state.unreadOnly = !state.unreadOnly;
+    els.filterToggleBtn.classList.toggle("active", state.unreadOnly);
+    els.filterToggleBtn.setAttribute("aria-pressed", String(state.unreadOnly));
+    els.filterToggleBtn.textContent = state.unreadOnly ? "Unread" : "Filter";
+    render();
   });
 
   els.detailBackBtn.addEventListener("click", () => {
@@ -465,13 +631,32 @@
     renderLogoInto(els.modalLogoPreview, "", "Default icon");
   });
 
+  els.inputInstLogoFile.addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.pendingInstLogoUrl = String(reader.result || "");
+      renderLogoInto(els.modalInstLogoPreview, state.pendingInstLogoUrl, "Uploaded institution logo", DEFAULT_ORG_SVG);
+    };
+    reader.readAsDataURL(file);
+  });
+
+  els.clearInstLogoBtn.addEventListener("click", () => {
+    state.pendingInstLogoUrl = "";
+    els.inputInstLogoFile.value = "";
+    renderLogoInto(els.modalInstLogoPreview, "", "Default institution icon", DEFAULT_ORG_SVG);
+  });
+
   els.customizeForm.addEventListener("submit", (e) => {
     e.preventDefault();
     saveOverrides({
       appName: els.inputAppName.value.trim() || "Dummymail",
+      institutionName: els.inputInstitutionName.value.trim() || "Demo Organization",
       accountName: els.inputAccountName.value.trim() || "Demo User",
       accountEmail: els.inputAccountEmail.value.trim() || "user@example.com",
-      logoUrl: state.pendingLogoUrl || ""
+      logoUrl: state.pendingLogoUrl || "",
+      institutionLogoUrl: state.pendingInstLogoUrl || ""
     });
     closeCustomizeModal();
     render();

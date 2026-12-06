@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f6cbd" id="theme-color-meta" />
+  <meta name="theme-color" content="#000000" id="theme-color-meta" />
   <title>Dummymail</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -11,29 +11,25 @@
   <div id="app" class="app-shell">
     <!-- Top Header -->
     <header class="top-bar" id="top-bar">
-      <button class="icon-btn" id="menu-btn" aria-label="Open folders">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
-        </svg>
-      </button>
-
-      <div class="header-title-wrap">
-        <span class="header-logo" id="header-logo"></span>
-        <div class="header-text">
-          <h1 class="header-title" id="header-folder-title">Inbox</h1>
-          <span class="header-subtitle" id="header-app-name">Dummymail</span>
-        </div>
+      <div class="header-left">
+        <button class="logo-trigger-btn" id="menu-btn" aria-label="Open folders and accounts">
+          <span class="header-logo" id="header-logo"></span>
+        </button>
+        <h1 class="header-title" id="header-folder-title">Inbox</h1>
       </div>
 
-      <button class="icon-btn" id="search-toggle-btn" aria-label="Search messages">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-        </svg>
-      </button>
-
-      <button class="avatar-btn" id="account-btn" aria-label="Customize app">
-        <span id="account-avatar-text">DU</span>
-      </button>
+      <div class="header-right">
+        <button class="icon-btn" id="notif-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="search-toggle-btn" aria-label="Search messages">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- Search Bar (collapsible) -->
@@ -47,26 +43,49 @@
       <button class="text-btn" id="search-clear-btn" type="button">Cancel</button>
     </div>
 
-    <!-- Filter Strip -->
+    <!-- Focused / Other + Filter Strip -->
     <div class="filter-strip" id="filter-strip">
-      <div class="filter-tabs" role="tablist" aria-label="Inbox filter">
-        <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All</button>
-        <button class="filter-pill" data-filter="unread" role="tab" aria-selected="false">Unread</button>
+      <div class="segmented-tabs" id="inbox-tabs" role="tablist" aria-label="Inbox sections">
+        <button class="seg-tab active" data-tab="focused" role="tab" aria-selected="true">Focused</button>
+        <button class="seg-tab" data-tab="other" role="tab" aria-selected="false">Other</button>
       </div>
-      <span class="account-badge" id="account-email-badge">user@example.com</span>
+      <button class="filter-chip-btn" id="filter-toggle-btn" type="button" aria-pressed="false">Filter</button>
     </div>
 
     <!-- Main Folder / Email List View -->
     <main class="main-content" id="list-view">
-      <ul class="email-list" id="email-list"></ul>
+      <div id="email-groups"></div>
       <div class="empty-state hidden" id="empty-state">
         <div class="empty-icon" id="empty-icon"></div>
         <h2 class="empty-title" id="empty-title">Nothing in Inbox</h2>
-        <p class="empty-desc" id="empty-desc">
-          Messages you add later will appear here.
-        </p>
+        <p class="empty-desc" id="empty-desc">Messages in this view will appear here.</p>
       </div>
     </main>
+
+    <!-- Calendar View (2nd Bottom Tab) -->
+    <section class="main-content hidden" id="calendar-view" aria-label="Calendar">
+      <div class="section-header">Upcoming</div>
+      <div class="calendar-card">
+        <div class="cal-date-pill">
+          <span class="cal-day">Today</span>
+          <span class="cal-sub" id="cal-account-label">user@example.com</span>
+        </div>
+        <div class="cal-event">
+          <div class="cal-time">11:00 AM</div>
+          <div>
+            <div class="cal-title">Weekly sync</div>
+            <div class="cal-loc">Conference Room B</div>
+          </div>
+        </div>
+        <div class="cal-event">
+          <div class="cal-time">2:30 PM</div>
+          <div>
+            <div class="cal-title">Project milestone review</div>
+            <div class="cal-loc">Online</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- Email Detail View -->
     <section class="detail-view hidden" id="detail-view" aria-label="Message details">
@@ -77,7 +96,7 @@
           </svg>
         </button>
         <div class="detail-actions">
-          <button class="icon-btn" id="detail-unread-btn" aria-label="Toggle unread">
+          <button class="icon-btn" id="detail-unread-btn" aria-label="Mark unread">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z" />
             </svg>
@@ -103,7 +122,7 @@
     <!-- Floating Compose Button -->
     <button class="fab" id="compose-btn" aria-label="New message">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+        <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-6h-2v6H5V5h6V3H5zm-1.15 2.46-7.6 7.6-.47 2.13 2.13-.47 7.6-7.6-1.66-1.66zm2.68-.83a1.1 1.1 0 0 0 0-1.56l-.6-.6a1.1 1.1 0 0 0-1.56 0l-.88.88 2.16 2.16.88-.88z" />
       </svg>
     </button>
 
@@ -115,40 +134,66 @@
         </svg>
         <span>Mail</span>
       </button>
-      <button class="bottom-nav-item" id="nav-folders-btn" type="button">
+      <button class="bottom-nav-item" id="nav-calendar-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z" />
+          <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
         </svg>
-        <span>Folders</span>
+        <span>Calendar</span>
       </button>
       <button class="bottom-nav-item" id="nav-customize-btn" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7.1 7.1 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.61.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.83 14.52a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.4.31.61.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.58-.23 1.12-.54 1.63-.94l2.39.96c.22.09.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" />
+          <path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z" />
         </svg>
         <span>Customize</span>
       </button>
     </nav>
 
-    <!-- Slide-out Folder Drawer -->
+    <!-- Two-Column Slide-out Folder Drawer -->
     <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
     <aside class="drawer" id="drawer" aria-label="Folders and account">
-      <div class="drawer-header">
-        <div class="drawer-brand">
-          <span class="drawer-logo" id="drawer-logo"></span>
-          <div>
-            <div class="drawer-app-name" id="drawer-app-name">Dummymail</div>
-            <div class="drawer-email" id="drawer-email">user@example.com</div>
-          </div>
-        </div>
+      <div class="drawer-rail">
+        <button class="rail-circle-btn" id="rail-home-btn" type="button" aria-label="All accounts">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+          </svg>
+        </button>
+        <button class="rail-avatar-btn" id="rail-user-btn" type="button" aria-label="Account profile">
+          <span id="rail-avatar-text">DU</span>
+        </button>
+        <button class="rail-logo-btn active" id="rail-logo-btn" type="button" aria-label="Active workspace logo">
+          <span id="rail-logo-wrap"></span>
+        </button>
+        <button class="rail-circle-btn" id="rail-add-btn" type="button" aria-label="Customize app">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+          </svg>
+        </button>
       </div>
 
-      <div class="drawer-section-label">Folders</div>
-      <ul class="folder-list" id="folder-list"></ul>
+      <div class="drawer-pane">
+        <div class="drawer-account-header">
+          <div class="drawer-app-name" id="drawer-app-name">Dummymail</div>
+          <div class="drawer-email" id="drawer-email">user@example.com</div>
+        </div>
 
-      <div class="drawer-footer">
-        <button class="drawer-action-btn" id="drawer-customize-btn" type="button">
-          Customize App Name, Logo &amp; Email
-        </button>
+        <div class="drawer-section-row">
+          <span class="drawer-section-title">Favorites</span>
+          <button class="drawer-mini-btn" id="drawer-edit-btn" type="button" aria-label="Customize app">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+            </svg>
+          </button>
+        </div>
+        <ul class="folder-list" id="favorites-list"></ul>
+
+        <div class="drawer-divider"></div>
+        <ul class="folder-list drawer-scroll" id="folder-list"></ul>
+
+        <div class="drawer-footer">
+          <button class="drawer-action-btn" id="drawer-customize-btn" type="button">
+            Customize Name, Logo &amp; Email
+          </button>
+        </div>
       </div>
     </aside>
 
@@ -171,6 +216,11 @@
           </label>
 
           <label class="field">
+            <span>Institution / Organization Name</span>
+            <input type="text" id="input-institution-name" maxlength="50" required />
+          </label>
+
+          <label class="field">
             <span>Account Name</span>
             <input type="text" id="input-account-name" maxlength="50" required />
           </label>
@@ -181,7 +231,7 @@
           </label>
 
           <label class="field">
-            <span>Upload Custom Logo (PNG, JPG, SVG)</span>
+            <span>App / Account Logo (PNG, JPG, SVG)</span>
             <input type="file" id="input-logo-file" accept="image/*" />
           </label>
 
@@ -190,8 +240,18 @@
             <button type="button" class="text-btn" id="clear-logo-btn">Use Default Icon</button>
           </div>
 
+          <label class="field">
+            <span>Institution Logo (PNG, JPG, SVG)</span>
+            <input type="file" id="input-inst-logo-file" accept="image/*" />
+          </label>
+
+          <div class="logo-preview-row">
+            <span class="logo-preview-box" id="modal-inst-logo-preview"></span>
+            <button type="button" class="text-btn" id="clear-inst-logo-btn">Use Default Icon</button>
+          </div>
+
           <p class="modal-hint">
-            Tip: Changes here update your current browser view immediately. To make them live for everyone on your link, update <code>config.js</code> in your repository.
+            All dummy senders and recipients automatically adopt the domain after <code>@</code> from your Display Email Address.
           </p>
 
           <div class="modal-actions">
