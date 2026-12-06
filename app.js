@@ -21,6 +21,8 @@
   let customOverrides = loadOverrides();
   const readStateOverrides = {};
   const folderOverrides = {};
+  const tabOverrides = {};
+  const flagOverrides = {};
   const rsvpOverrides = {};
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0);
@@ -32,6 +34,8 @@
     activeBottomView: "mail",
     searchQuery: "",
     selectedEmailId: null,
+    selectionMode: false,
+    selectedIds: new Set(),
     pendingLogoUrl: null,
     pendingInstLogoUrl: null,
     calViewYear: todayMidnight.getFullYear(),
@@ -40,7 +44,25 @@
   };
 
   const els = {
+    topBar: document.getElementById("top-bar"),
     headerFolderTitle: document.getElementById("header-folder-title"),
+    selectionHeader: document.getElementById("selection-header"),
+    selCloseBtn: document.getElementById("sel-close-btn"),
+    selCountLabel: document.getElementById("sel-count-label"),
+    selAllBtn: document.getElementById("sel-all-btn"),
+    selAllLabel: document.getElementById("sel-all-label"),
+    selectionBar: document.getElementById("selection-bar"),
+    selFlagBtn: document.getElementById("sel-flag-btn"),
+    selReadBtn: document.getElementById("sel-read-btn"),
+    selMoveBtn: document.getElementById("sel-move-btn"),
+    selDeleteBtn: document.getElementById("sel-delete-btn"),
+    selArchiveBtn: document.getElementById("sel-archive-btn"),
+    selTabBtn: document.getElementById("sel-tab-btn"),
+    selMoreBtn: document.getElementById("sel-more-btn"),
+    bottomNav: document.querySelector(".bottom-nav"),
+    moveModal: document.getElementById("move-modal"),
+    moveCloseBtn: document.getElementById("move-close-btn"),
+    moveFolderList: document.getElementById("move-folder-list"),
     headerLogo: document.getElementById("header-logo"),
     notifBtn: document.getElementById("notif-btn"),
     searchBar: document.getElementById("search-bar"),
@@ -233,6 +255,12 @@
       const folder = Object.prototype.hasOwnProperty.call(folderOverrides, email.id)
         ? folderOverrides[email.id]
         : email.folder || "inbox";
+      const tab = Object.prototype.hasOwnProperty.call(tabOverrides, email.id)
+        ? tabOverrides[email.id]
+        : email.tab || "focused";
+      const flagged = Object.prototype.hasOwnProperty.call(flagOverrides, email.id)
+        ? flagOverrides[email.id]
+        : Boolean(email.flagged);
       const invite = email.invite
         ? {
             ...email.invite,
@@ -252,6 +280,8 @@
       return {
         ...email,
         folder,
+        tab,
+        flagged,
         unread,
         sender: applyPlaceholders(email.sender, tokens),
         senderEmail: applyPlaceholders(email.senderEmail, tokens),
@@ -462,16 +492,25 @@
         const bg = document.createElement("div");
         bg.className = "email-swipe-bg";
 
+        const isSelected = state.selectionMode && state.selectedIds.has(email.id);
         const row = document.createElement("div");
-        row.className = "email-item" + (email.unread ? " unread" : "");
+        row.className =
+          "email-item" +
+          (email.unread ? " unread" : "") +
+          (isSelected ? " selected-row" : "");
 
         const isOutgoing = state.activeFolder === "sent" || state.activeFolder === "drafts";
         const displayPeer = isOutgoing ? "To: " + (email.to || "Unknown") : email.sender || email.senderEmail || "Unknown";
 
         const avatar = document.createElement("div");
-        avatar.className = "sender-avatar";
-        avatar.style.background = email.avatarColor || "#4fb3c8";
-        avatar.textContent = getInitials(isOutgoing ? email.to : email.sender || email.senderEmail);
+        avatar.className = "sender-avatar" + (isSelected ? " selected-check" : "");
+        if (isSelected) {
+          avatar.innerHTML =
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+        } else {
+          avatar.style.background = email.avatarColor || "#4fb3c8";
+          avatar.textContent = getInitials(isOutgoing ? email.to : email.sender || email.senderEmail);
+        }
 
         const body = document.createElement("div");
         body.className = "email-item-body";
@@ -498,9 +537,15 @@
         subject.textContent = email.subject || "(No subject)";
         mid.appendChild(subject);
 
-        if (email.important || email.hasAttachment) {
+        if (email.important || email.hasAttachment || email.flagged) {
           const flags = document.createElement("span");
           flags.className = "email-flags";
+          if (email.flagged) {
+            const flg = document.createElement("span");
+            flg.className = "flag-star";
+            flg.textContent = "⚑";
+            flags.appendChild(flg);
+          }
           if (email.important) {
             const imp = document.createElement("span");
             imp.className = "flag-important";
@@ -530,6 +575,34 @@
         let isHorizontal = false;
         let ignoreGesture = false;
         let justSwiped = false;
+        let longPressTimer = null;
+        let longPressTriggered = false;
+
+        function clearLongPress() {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+        }
+
+        function startLongPress() {
+          clearLongPress();
+          longPressTriggered = false;
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            state.selectionMode = true;
+            state.selectedIds.add(email.id);
+            render();
+          }, 420);
+        }
+
+        row.addEventListener("contextmenu", (e) => e.preventDefault());
+        row.addEventListener("mousedown", (e) => {
+          if (e.button !== 0 || state.selectionMode) return;
+          startLongPress();
+        });
+        row.addEventListener("mouseup", clearLongPress);
+        row.addEventListener("mouseleave", clearLongPress);
 
         row.addEventListener(
           "touchstart",
@@ -540,6 +613,7 @@
             dx = 0;
             isHorizontal = false;
             ignoreGesture = false;
+            if (!state.selectionMode) startLongPress();
           },
           { passive: true }
         );
@@ -547,11 +621,17 @@
         row.addEventListener(
           "touchmove",
           (e) => {
-            if (ignoreGesture || !e.touches || e.touches.length !== 1) return;
+            if (!e.touches || e.touches.length !== 1) return;
             const curX = e.touches[0].clientX;
             const curY = e.touches[0].clientY;
             const deltaX = curX - startX;
             const deltaY = curY - startY;
+
+            if (Math.abs(deltaX) > 8 || Math.abs(deltaY) > 8) {
+              clearLongPress();
+            }
+
+            if (state.selectionMode || ignoreGesture || longPressTriggered) return;
 
             if (!isHorizontal) {
               if (Math.abs(deltaY) > 10 && Math.abs(deltaY) > Math.abs(deltaX)) {
@@ -586,8 +666,16 @@
         );
 
         row.addEventListener("touchend", () => {
+          clearLongPress();
           row.classList.remove("swiping");
-          if (!isHorizontal) return;
+          if (longPressTriggered) {
+            justSwiped = true;
+            setTimeout(() => {
+              justSwiped = false;
+            }, 250);
+            return;
+          }
+          if (!isHorizontal || state.selectionMode) return;
           justSwiped = true;
           setTimeout(() => {
             justSwiped = false;
@@ -617,7 +705,22 @@
         });
 
         row.addEventListener("click", () => {
-          if (justSwiped) return;
+          if (justSwiped || longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          if (state.selectionMode) {
+            if (state.selectedIds.has(email.id)) {
+              state.selectedIds.delete(email.id);
+              if (state.selectedIds.size === 0) {
+                state.selectionMode = false;
+              }
+            } else {
+              state.selectedIds.add(email.id);
+            }
+            render();
+            return;
+          }
           readStateOverrides[email.id] = false;
           state.selectedEmailId = email.id;
           render();
@@ -638,6 +741,11 @@
     els.navCalendarBtn.classList.toggle("active", isCalendar);
 
     if (isCalendar) {
+      exitSelectionMode(false);
+      els.topBar.classList.remove("hidden");
+      els.selectionHeader.classList.add("hidden");
+      els.selectionBar.classList.add("hidden");
+      els.bottomNav.classList.remove("hidden");
       els.detailView.classList.add("hidden");
       els.listView.classList.add("hidden");
       els.filterStrip.classList.add("hidden");
@@ -651,14 +759,32 @@
     const email = cfg.emails.find((m) => m.id === state.selectedEmailId);
 
     if (!email) {
+      const selecting = state.selectionMode && state.selectedIds.size > 0;
       els.detailView.classList.add("hidden");
       els.listView.classList.remove("hidden");
-      els.filterStrip.classList.remove("hidden");
+
+      els.topBar.classList.toggle("hidden", selecting);
+      els.filterStrip.classList.toggle("hidden", selecting);
+      els.selectionHeader.classList.toggle("hidden", !selecting);
+      els.selectionBar.classList.toggle("hidden", !selecting);
+      els.bottomNav.classList.toggle("hidden", selecting);
+      els.composeBtn.classList.toggle("hidden", selecting);
       els.inboxTabsWrap.classList.toggle("hidden", state.activeFolder !== "inbox");
-      els.composeBtn.classList.remove("hidden");
+
+      if (selecting) {
+        const visible = getVisibleEmails(cfg);
+        const allSelected =
+          visible.length > 0 && visible.every((item) => state.selectedIds.has(item.id));
+        els.selCountLabel.textContent = state.selectedIds.size + " Selected";
+        els.selAllLabel.textContent = allSelected ? "Deselect all" : "Select all";
+      }
       return;
     }
 
+    els.topBar.classList.remove("hidden");
+    els.selectionHeader.classList.add("hidden");
+    els.selectionBar.classList.add("hidden");
+    els.bottomNav.classList.remove("hidden");
     els.listView.classList.add("hidden");
     els.filterStrip.classList.add("hidden");
     els.composeBtn.classList.add("hidden");
@@ -969,6 +1095,42 @@
     renderViews(cfg);
   }
 
+  function exitSelectionMode(shouldRender = true) {
+    state.selectionMode = false;
+    state.selectedIds.clear();
+    if (shouldRender) render();
+  }
+
+  function openMoveModal() {
+    const cfg = getEffectiveConfig();
+    els.moveFolderList.innerHTML = "";
+    cfg.folders.forEach((folder) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "folder-btn";
+      const left = document.createElement("span");
+      left.className = "folder-btn-left";
+      left.innerHTML = FOLDER_ICONS[folder.id] || FOLDER_ICONS.history;
+      const lbl = document.createElement("span");
+      lbl.textContent = folder.label;
+      left.appendChild(lbl);
+      btn.appendChild(left);
+      btn.addEventListener("click", () => {
+        const count = state.selectedIds.size;
+        state.selectedIds.forEach((id) => {
+          folderOverrides[id] = folder.id;
+        });
+        els.moveModal.classList.add("hidden");
+        exitSelectionMode();
+        showToast("Moved " + count + " to " + folder.label);
+      });
+      li.appendChild(btn);
+      els.moveFolderList.appendChild(li);
+    });
+    els.moveModal.classList.remove("hidden");
+  }
+
   function openDrawer() {
     els.drawer.classList.add("open");
     els.drawerBackdrop.classList.remove("hidden");
@@ -1264,6 +1426,81 @@
 
   els.eventCloseBtn.addEventListener("click", () => {
     els.eventModal.classList.add("hidden");
+  });
+
+  els.selCloseBtn.addEventListener("click", () => exitSelectionMode(true));
+
+  els.selAllBtn.addEventListener("click", () => {
+    const cfg = getEffectiveConfig();
+    const visible = getVisibleEmails(cfg);
+    const allSelected =
+      visible.length > 0 && visible.every((item) => state.selectedIds.has(item.id));
+    if (allSelected) {
+      state.selectedIds.clear();
+      state.selectionMode = false;
+    } else {
+      visible.forEach((item) => state.selectedIds.add(item.id));
+    }
+    render();
+  });
+
+  els.selFlagBtn.addEventListener("click", () => {
+    const cfg = getEffectiveConfig();
+    const selected = cfg.emails.filter((m) => state.selectedIds.has(m.id));
+    const shouldFlag = selected.some((m) => !m.flagged);
+    selected.forEach((m) => {
+      flagOverrides[m.id] = shouldFlag;
+    });
+    exitSelectionMode();
+    showToast(shouldFlag ? "Flagged selected" : "Cleared flags");
+  });
+
+  els.selReadBtn.addEventListener("click", () => {
+    const cfg = getEffectiveConfig();
+    const selected = cfg.emails.filter((m) => state.selectedIds.has(m.id));
+    const markUnread = selected.every((m) => !m.unread);
+    selected.forEach((m) => {
+      readStateOverrides[m.id] = markUnread;
+    });
+    exitSelectionMode();
+    showToast(markUnread ? "Marked unread" : "Marked read");
+  });
+
+  els.selMoveBtn.addEventListener("click", openMoveModal);
+  els.moveCloseBtn.addEventListener("click", () => {
+    els.moveModal.classList.add("hidden");
+  });
+
+  els.selDeleteBtn.addEventListener("click", () => {
+    const count = state.selectedIds.size;
+    state.selectedIds.forEach((id) => {
+      folderOverrides[id] = state.activeFolder === "deleted" ? "__removed__" : "deleted";
+    });
+    exitSelectionMode();
+    showToast("Deleted " + count + (count === 1 ? " conversation" : " conversations"));
+  });
+
+  els.selArchiveBtn.addEventListener("click", () => {
+    const count = state.selectedIds.size;
+    state.selectedIds.forEach((id) => {
+      folderOverrides[id] = "archive";
+    });
+    exitSelectionMode();
+    showToast("Archived " + count + (count === 1 ? " conversation" : " conversations"));
+  });
+
+  els.selTabBtn.addEventListener("click", () => {
+    const nextTab = state.activeTab === "focused" ? "other" : "focused";
+    const count = state.selectedIds.size;
+    state.selectedIds.forEach((id) => {
+      tabOverrides[id] = nextTab;
+    });
+    exitSelectionMode();
+    showToast("Moved " + count + " to " + (nextTab === "focused" ? "Focused" : "Other"));
+  });
+
+  els.selMoreBtn.addEventListener("click", () => {
+    showToast(state.selectedIds.size + " selected • choose an action");
   });
 
   render();

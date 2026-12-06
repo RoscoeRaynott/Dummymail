@@ -293,11 +293,114 @@ body {
   background: var(--surface);
   cursor: pointer;
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   transition: transform 0.18s ease;
 }
 
 .email-item.swiping {
   transition: none;
+}
+
+.email-item.selected-row {
+  background: #1f1f24;
+}
+
+.sender-avatar.selected-check {
+  background: #1b3b66 !important;
+  color: var(--accent);
+}
+
+.sender-avatar.selected-check svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.flag-star {
+  color: #f59e0b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.selection-header {
+  position: sticky;
+  top: 0;
+  z-index: 22;
+  background: var(--surface);
+  padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.selection-top-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.selection-count {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.selection-sub-row {
+  display: flex;
+  align-items: center;
+}
+
+.select-all-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: none;
+  border-radius: 20px;
+  padding: 7px 14px;
+  background: var(--surface-elevated);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.select-all-pill svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--muted);
+}
+
+.selection-bar-wrap {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  padding: 0 14px;
+  z-index: 30;
+  display: flex;
+  justify-content: flex-start;
+}
+
+.selection-pill-bar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 28px;
+  background: #1c1c20;
+  border: 1px solid #2e2e34;
+  box-shadow: var(--shadow);
+}
+
+.sel-action-btn {
+  color: #e5e5ea;
+}
+
+.modal-folder-list {
+  padding: 10px 12px 16px;
 }
 
 .email-item:active {
