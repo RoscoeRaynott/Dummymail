@@ -116,7 +116,15 @@
     composeModal: document.getElementById("compose-modal"),
     composeCloseBtn: document.getElementById("compose-close-btn"),
     composeDismissBtn: document.getElementById("compose-dismiss-btn"),
-    composeFrom: document.getElementById("compose-from"),
+    composeAttachBtn: document.getElementById("compose-attach-btn"),
+    composeSendBtn: document.getElementById("compose-send-btn"),
+    composeFormatBtn: document.getElementById("compose-format-btn"),
+    composeCalendarBtn: document.getElementById("compose-calendar-btn"),
+    composeOrgLogo: document.getElementById("compose-org-logo"),
+    composeFromSubtitle: document.getElementById("compose-from-subtitle"),
+    composeTo: document.getElementById("compose-to"),
+    composeSubject: document.getElementById("compose-subject"),
+    composeBody: document.getElementById("compose-body"),
     toast: document.getElementById("toast")
   };
 
@@ -304,7 +312,7 @@
     els.drawerAppName.textContent = cfg.institutionName || cfg.appName;
     els.drawerEmail.textContent = cfg.accountEmail;
     els.calAccountLabel.textContent = cfg.accountEmail;
-    els.composeFrom.value = cfg.accountEmail;
+    els.composeFromSubtitle.textContent = cfg.accountEmail + " ▾";
 
     if (cfg.logoUrl) {
       renderLogoInto(els.railUserBtn, cfg.logoUrl, cfg.appName + " logo");
@@ -317,6 +325,7 @@
 
     const activeHeaderLogo = cfg.institutionLogoUrl || cfg.logoUrl;
     renderLogoInto(els.headerLogo, activeHeaderLogo, cfg.institutionName + " logo", DEFAULT_ORG_SVG);
+    renderLogoInto(els.composeOrgLogo, activeHeaderLogo, cfg.institutionName + " logo", DEFAULT_ORG_SVG);
     renderLogoInto(els.railLogoWrap, cfg.institutionLogoUrl, cfg.institutionName + " logo", DEFAULT_ORG_SVG);
     els.emptyIcon.innerHTML = DEFAULT_ICON_SVG;
   }
@@ -1053,7 +1062,23 @@
     els.composeModal.classList.add("hidden");
   });
   els.composeDismissBtn.addEventListener("click", () => {
+    els.composeTo.value = "";
+    els.composeSubject.value = "";
+    els.composeBody.value = "";
     els.composeModal.classList.add("hidden");
+    showToast("Draft discarded");
+  });
+  els.composeSendBtn.addEventListener("click", () => {
+    showToast("Demo mode: sending is disabled");
+  });
+  els.composeAttachBtn.addEventListener("click", () => {
+    showToast("Demo mode: attachments disabled");
+  });
+  els.composeFormatBtn.addEventListener("click", () => {
+    showToast("Formatting options");
+  });
+  els.composeCalendarBtn.addEventListener("click", () => {
+    showToast("Demo mode: calendar insert disabled");
   });
 
   els.calPrevBtn.addEventListener("click", () => {
